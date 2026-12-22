@@ -545,6 +545,40 @@ window.PORTFOLIO_DATA = {
 
   /* Verified CV data built strictly from Hugo10-bit real repositories and profile */
   cv: {
+    education: [
+      {
+        stage: { en: "Current", id: "Saat Ini" },
+        school: "SMK Telkom Banjarbaru",
+        detail: {
+          en: "Vocational High School, Rekayasa Perangkat Lunak",
+          id: "Sekolah Menengah Kejuruan, Rekayasa Perangkat Lunak"
+        }
+      },
+      {
+        stage: { en: "Junior High", id: "SMP" },
+        school: "SMPN 4 Banjarbaru",
+        detail: {
+          en: "Junior High School",
+          id: "Sekolah Menengah Pertama"
+        }
+      },
+      {
+        stage: { en: "Elementary", id: "SD" },
+        school: "SDN 2 LUT",
+        detail: {
+          en: "Elementary School",
+          id: "Sekolah Dasar"
+        }
+      },
+      {
+        stage: { en: "Kindergarten", id: "TK" },
+        school: "TK Rindam VI Mulawarman",
+        detail: {
+          en: "Early Childhood Education",
+          id: "Taman Kanak-Kanak"
+        }
+      }
+    ],
     skills: [
       {
         group: { en: "Backend & Frameworks", id: "Backend & Framework" },
@@ -618,6 +652,7 @@ window.PORTFOLIO_DATA = {
       cvSubtitle: "Summary of skills, technical focus, and shipped software projects by Hugo Putra Pratama.",
       printCv: "Print / Save PDF",
       cvGeneralTitle: "General Information",
+      cvEducationTitle: "Education",
       cvSkillsTitle: "Technical Skills",
       cvProjectsTitle: "Key Shipped Projects",
       cvLabelName: "Full Name",
@@ -689,6 +724,7 @@ window.PORTFOLIO_DATA = {
       cvSubtitle: "Ringkasan keahlian, fokus teknis, dan daftar project yang dibangun oleh Hugo Putra Pratama.",
       printCv: "Cetak / Simpan PDF",
       cvGeneralTitle: "Informasi Umum",
+      cvEducationTitle: "Pendidikan",
       cvSkillsTitle: "Keahlian Teknis",
       cvProjectsTitle: "Project Utama",
       cvLabelName: "Nama Lengkap",

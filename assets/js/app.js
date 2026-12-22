@@ -912,6 +912,21 @@
         "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelWebsite")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.websiteUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">hugo10-bit.github.io/Company-s-Profile</a></td></tr>";
     }
 
+    const eduHeading = document.getElementById("cvEducationHeading");
+    const eduList = document.getElementById("cvEducationList");
+    if (eduHeading) eduHeading.textContent = t("cvEducationTitle");
+    if (eduList) {
+      eduList.innerHTML = DATA.cv.education.map((item) =>
+        '<div class="cv-timeline-item">' +
+          '<div class="cv-date-pill">' + escapeHtml(item.stage[state.lang]) + "</div>" +
+          "<div>" +
+            '<h3 class="cv-item-title">' + escapeHtml(item.school) + "</h3>" +
+            '<p class="cv-item-desc">' + escapeHtml(item.detail[state.lang]) + "</p>" +
+          "</div>" +
+        "</div>"
+      ).join("");
+    }
+
     const skillsHeading = document.getElementById("cvSkillsHeading");
     const skillsTable = document.getElementById("cvSkillsTable");
     if (skillsHeading) skillsHeading.textContent = t("cvSkillsTitle");
