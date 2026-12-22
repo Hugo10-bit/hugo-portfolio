@@ -180,6 +180,117 @@ img {
 }
 
 /* ==========================================================================
+   SCNK-Inspired 4-Column Architectural Preloader (H U G O)
+   ========================================================================== */
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+.hugo-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  overflow: hidden;
+}
+
+.hugo-loader.is-done {
+  display: none;
+  pointer-events: none;
+}
+
+.loader-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background-color: var(--bg);
+  z-index: 1;
+  will-change: transform;
+}
+
+.loader-curtain-top {
+  top: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.loader-curtain-bottom {
+  bottom: 0;
+  border-top: 1px solid var(--border);
+}
+
+.loader-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+}
+
+.loader-vline {
+  position: relative;
+  height: 100%;
+  border-right: 1px solid var(--border);
+  transform: translateY(-100%);
+  will-change: transform;
+}
+
+.loader-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-letters {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  text-align: center;
+}
+
+.loader-cell {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.loader-char {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 15vw, 10.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  transform: translateY(115%);
+  will-change: transform, opacity;
+}
+
+.loader-caption {
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 1.4vw, 0.86rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateY(8px);
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
    Header & Navigation Bar
    ========================================================================== */
 .site-header {
@@ -2271,6 +2382,7 @@ img {
 }
 
 @media print {
+  .hugo-loader,
   .site-header,
   .mobile-bottom-nav,
   .chat-launcher,

@@ -18,6 +18,37 @@
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body data-page="about">
+  <div class="hugo-loader" id="hugoLoader" aria-hidden="true">
+    <div class="loader-curtain loader-curtain-top"></div>
+    <div class="loader-curtain loader-curtain-bottom"></div>
+    <div class="loader-lines">
+      <span class="loader-vline"></span>
+      <span class="loader-vline"></span>
+      <span class="loader-vline"></span>
+    </div>
+    <div class="loader-stage">
+      <div class="loader-letters">
+        <span class="loader-cell"><span class="loader-char">H</span></span>
+        <span class="loader-cell"><span class="loader-char">U</span></span>
+        <span class="loader-cell"><span class="loader-char">G</span></span>
+        <span class="loader-cell"><span class="loader-char">O</span></span>
+      </div>
+      <p class="loader-caption">Hugo Putra Pratama</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var ref = document.referrer || "";
+      var fromInner = ref.indexOf(window.location.origin) === 0 && /\/(projects|repositories|cv)\.html/i.test(ref);
+      if (reduced || fromInner) {
+        var el = document.getElementById("hugoLoader");
+        if (el) el.remove();
+      } else {
+        document.documentElement.classList.add("is-loading");
+      }
+    })();
+  </script>
   <a href="#mainContent" class="skip-link">Skip to main content</a>
 
   <header class="site-header" id="siteHeader"></header>
