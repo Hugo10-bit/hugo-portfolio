@@ -430,19 +430,6 @@
     }
   }
 
-  function initScrollProgress() {
-    const bar = document.getElementById("scrollProgress");
-    if (!bar) return;
-    function update() {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      bar.style.width = pct + "%";
-    }
-    window.addEventListener("scroll", update, { passive: true });
-    update();
-  }
-
   /* ==========================================================================
      Project Detail Modal
      ========================================================================== */
@@ -1277,7 +1264,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.setAttribute("lang", state.lang);
     renderShell();
-    initScrollProgress();
     initGlobalModalHandlers();
     initProjectsControls();
     initReposControls();

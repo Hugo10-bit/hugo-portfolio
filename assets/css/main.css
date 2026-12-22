@@ -180,21 +180,6 @@ img {
 }
 
 /* ==========================================================================
-   Scroll Progress Bar (al-folio signature detail)
-   ========================================================================== */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  width: 0%;
-  background-color: var(--accent);
-  z-index: 200;
-  pointer-events: none;
-  transition: width 60ms linear;
-}
-
-/* ==========================================================================
    Header & Navigation Bar
    ========================================================================== */
 .site-header {
@@ -2290,7 +2275,6 @@ img {
   .mobile-bottom-nav,
   .chat-launcher,
   .chat-panel,
-  .scroll-progress,
   .site-footer,
   .no-print,
   .cv-header-row,
