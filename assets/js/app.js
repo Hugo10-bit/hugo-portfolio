@@ -320,7 +320,10 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || "Request failed with HTTP " + res.status);
+        if (data.code === "missing_gemini_key" || data.code === "customer_verification_required" || data.code === "ai_not_configured") {
+          throw new Error(t("chatErrNotConfigured"));
+        }
+        throw new Error(t("chatErrUnavailable"));
       }
       chatState.messages.push({ role: "assistant", content: data.reply });
       chatState.lastPrompt = "";

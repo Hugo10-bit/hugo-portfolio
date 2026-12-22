@@ -621,6 +621,8 @@ window.PORTFOLIO_DATA = {
       chatClose: "Close Chat",
       chatThinking: "Thinking...",
       chatRetry: "Retry",
+      chatErrNotConfigured: "Gemini AI is not connected yet. Add GEMINI_API_KEY in Vercel Environment Variables and redeploy.",
+      chatErrUnavailable: "Gemini AI is temporarily unavailable. Please try again in a moment.",
       chatPrompts: [
         "Tell me about Hugo's projects",
         "Explain MVC in Laravel simply",
@@ -701,6 +703,8 @@ window.PORTFOLIO_DATA = {
       chatClose: "Tutup Chat",
       chatThinking: "Sedang mengetik...",
       chatRetry: "Coba Lagi",
+      chatErrNotConfigured: "Gemini AI belum tersambung. Tambahkan GEMINI_API_KEY di Vercel Environment Variables lalu Redeploy.",
+      chatErrUnavailable: "Layanan Gemini AI sedang sibuk atau belum merespons. Silakan coba lagi sebentar lagi.",
       chatPrompts: [
         "Ceritakan project yang dibuat Hugo",
         "Jelaskan konsep MVC di Laravel",
