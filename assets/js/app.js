@@ -177,7 +177,7 @@
     if (footer) {
       footer.innerHTML =
         '<div class="footer-inner">' +
-          "<span>&copy; 2026 " + escapeHtml(DATA.profile.fullName) + " (" + escapeHtml(DATA.profile.handle) + ").</span>" +
+          "<span>&copy; 2026 " + escapeHtml(DATA.profile.fullName) + "</span>" +
         "</div>";
     }
   }
@@ -907,8 +907,7 @@
         "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelSchool")) + "</th><td>" + escapeHtml(DATA.profile.school) + "</td></tr>" +
         "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelMajor")) + "</th><td>" + escapeHtml(DATA.profile.major) + "</td></tr>" +
         "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelFocus")) + "</th><td>" + escapeHtml(t("cvFocusVal")) + "</td></tr>" +
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelGithub")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.githubUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">github.com/" + escapeHtml(DATA.profile.handle) + "</a></td></tr>" +
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelWebsite")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.websiteUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">hugo10-bit.github.io/Company-s-Profile</a></td></tr>";
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelGithub")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.githubUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">github.com/" + escapeHtml(DATA.profile.handle) + "</a></td></tr>";
     }
 
     const eduHeading = document.getElementById("cvEducationHeading");

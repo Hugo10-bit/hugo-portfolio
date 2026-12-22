@@ -33,8 +33,8 @@ window.PORTFOLIO_DATA = {
       ]
     },
     contactNote: {
-      en: "The fastest way to inspect my work or get in touch is via GitHub or my consulting profile site.",
-      id: "Cara tercepat untuk melihat karya terbaru atau menghubungi saya adalah melalui GitHub atau halaman profil saya."
+      en: "The fastest way to inspect my work or get in touch is via GitHub.",
+      id: "Cara tercepat untuk melihat karya terbaru atau menghubungi saya adalah melalui GitHub."
     }
   },
 
