@@ -1,0 +1,974 @@
+/* ==========================================================================
+   Hugo Putra Pratama Portfolio - Interactive Runtime
+   Handles theme toggle, bilingual EN/ID switching, Ctrl+K search modal,
+   accessible project detail dialog, filtering/sorting, and live GitHub sync.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const DATA = window.PORTFOLIO_DATA;
+  const THEME_KEY = "hugo-portfolio-theme";
+  const LANG_KEY = "hugo-portfolio-lang";
+
+  const state = {
+    lang: localStorage.getItem(LANG_KEY) === "id" ? "id" : "en",
+    theme: document.documentElement.getAttribute("data-theme") || "light",
+    page: document.body.getAttribute("data-page") || "about",
+    projectFilter: {
+      category: "all",
+      language: "all",
+      query: ""
+    },
+    repoFilter: {
+      language: "all",
+      sort: "updated",
+      query: ""
+    },
+    repos: DATA.projects.map((p) => ({ ...p })),
+    profileStats: {
+      publicRepos: DATA.profile.publicRepos,
+      followers: DATA.profile.followers,
+      following: DATA.profile.following
+    },
+    syncStatus: "snapshot", // snapshot | loading | synced | error
+    searchActiveIndex: 0,
+    lastFocusedEl: null
+  };
+
+  /* Clean inline SVG icons (consistent stroke weight, aria-hidden) */
+  const ICONS = {
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+    printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
+  };
+
+  function t(key) {
+    return (DATA.ui[state.lang] && DATA.ui[state.lang][key]) || DATA.ui.en[key] || key;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function titleCaseWord(word) {
+    if (!word) return "";
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  }
+  function langColor(langName) {
+    return DATA.languageColors[langName] || "#767680";
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "";
+    const parts = iso.split("-");
+    if (parts.length < 2) return iso;
+    const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthsId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const idx = parseInt(parts[1], 10) - 1;
+    const list = state.lang === "id" ? monthsId : monthsEn;
+    return (list[idx] || parts[1]) + " " + parts[0];
+  }
+
+  /* ==========================================================================
+     Theme Management
+     ========================================================================== */
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_KEY, theme);
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) {
+      btn.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
+      btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      btn.setAttribute("aria-label", t("toggleTheme"));
+      btn.setAttribute("title", t("toggleTheme"));
+    }
+  }
+
+  /* ==========================================================================
+     Language Management
+     ========================================================================== */
+  function applyLanguage(lang) {
+    state.lang = lang === "id" ? "id" : "en";
+    localStorage.setItem(LANG_KEY, state.lang);
+    document.documentElement.setAttribute("lang", state.lang);
+    renderShell();
+    renderCurrentPage();
+  }
+
+  /* ==========================================================================
+     Shared Header, Footer, Scroll Progress & Modals
+     ========================================================================== */
+  function renderShell() {
+    const skipEl = document.querySelector(".skip-link");
+    if (skipEl) skipEl.textContent = t("skipToContent");
+
+    const header = document.getElementById("siteHeader");
+    if (header) {
+      const navItems = [
+        { id: "about", href: "index.html", label: t("navAbout") },
+        { id: "projects", href: "projects.html", label: t("navProjects") },
+        { id: "repositories", href: "repositories.html", label: t("navRepos") },
+        { id: "cv", href: "cv.html", label: t("navCv") }
+      ];
+
+      header.innerHTML =
+        '<div class="nav-container">' +
+          '<a href="index.html" class="site-brand"><strong>' + escapeHtml(DATA.profile.firstName) + "</strong> " + escapeHtml(DATA.profile.restName) + "</a>" +
+          '<div class="nav-right">' +
+            '<nav aria-label="Primary navigation">' +
+              '<ul class="nav-links" id="navLinksList">' +
+                navItems.map((item) =>
+                  '<li><a href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" + escapeHtml(item.label) + "</a></li>"
+                ).join("") +
+              "</ul>" +
+            "</nav>" +
+            '<div class="nav-controls">' +
+              '<button type="button" class="icon-btn" id="openSearchBtn" aria-label="' + escapeHtml(t("openSearch")) + '" title="' + escapeHtml(t("openSearch")) + '">' +
+                ICONS.search + '<span class="search-kbd">Ctrl K</span>' +
+              "</button>" +
+              '<button type="button" class="icon-btn lang-btn" id="langToggleBtn" aria-label="' + escapeHtml(t("toggleLang")) + '" title="' + escapeHtml(t("toggleLang")) + '">' +
+                (state.lang === "en" ? "EN" : "ID") +
+              "</button>" +
+              '<button type="button" class="icon-btn" id="themeToggleBtn" aria-pressed="' + (state.theme === "dark" ? "true" : "false") + '" aria-label="' + escapeHtml(t("toggleTheme")) + '" title="' + escapeHtml(t("toggleTheme")) + '">' +
+                (state.theme === "dark" ? ICONS.sun : ICONS.moon) +
+              "</button>" +
+              '<button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="navLinksList" aria-label="' + escapeHtml(t("openMenu")) + '">' +
+                ICONS.menu +
+              "</button>" +
+            "</div>" +
+          "</div>" +
+        "</div>";
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      document.getElementById("langToggleBtn").addEventListener("click", () => {
+        applyLanguage(state.lang === "en" ? "id" : "en");
+      });
+
+      document.getElementById("openSearchBtn").addEventListener("click", (e) => {
+        openSearchModal(e.currentTarget);
+      });
+
+      const menuBtn = document.getElementById("menuToggleBtn");
+      const navList = document.getElementById("navLinksList");
+      menuBtn.addEventListener("click", () => {
+        const isOpen = navList.classList.toggle("is-open");
+        menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        menuBtn.innerHTML = isOpen ? ICONS.close : ICONS.menu;
+      });
+    }
+
+    const footer = document.getElementById("siteFooter");
+    if (footer) {
+      footer.innerHTML =
+        '<div class="footer-inner">' +
+          "<span>&copy; 2026 " + escapeHtml(DATA.profile.fullName) + " (" + escapeHtml(DATA.profile.handle) + ").</span>" +
+          "<span>" + escapeHtml(t("footerPrefix")) + ' <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="noopener noreferrer">al-folio</a>. ' + escapeHtml(t("footerHosted")) + "</span>" +
+        "</div>";
+    }
+  }
+
+  function initScrollProgress() {
+    const bar = document.getElementById("scrollProgress");
+    if (!bar) return;
+    function update() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      bar.style.width = pct + "%";
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  /* ==========================================================================
+     Project Detail Modal
+     ========================================================================== */
+  function openProjectModal(projectId, triggerEl) {
+    const project = DATA.projects.find((p) => p.id === projectId);
+    const backdrop = document.getElementById("projectModal");
+    if (!project || !backdrop) return;
+
+    state.lastFocusedEl = triggerEl || document.activeElement;
+    const features = project.features[state.lang] || project.features.en;
+    const summary = project.summary[state.lang] || project.summary.en;
+
+    backdrop.innerHTML =
+      '<div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">' +
+        '<div class="modal-header">' +
+          '<h2 id="projectModalTitle">' + escapeHtml(project.name) + "</h2>" +
+          '<button type="button" class="icon-btn" id="closeProjectModalBtn" aria-label="' + escapeHtml(t("modalClose")) + '">' + ICONS.close + "</button>" +
+        "</div>" +
+        '<div class="modal-body">' +
+          (project.previewImage
+            ? '<a class="modal-preview-link" href="' + escapeHtml(project.demoUrl || project.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                '<img class="modal-preview-img" src="' + escapeHtml(project.previewImage) + '" alt="Website preview of ' + escapeHtml(project.name) + '" width="640" height="400">' +
+              "</a>"
+            : "") +
+          '<div class="modal-meta-row">' +
+            '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(project.primaryLanguage) + '"></span>' + escapeHtml(project.primaryLanguage) + "</span>" +
+            "<span>" + escapeHtml(titleCaseWord(project.category)) + "</span>" +
+            "<span>" + escapeHtml(project.repoName) + "</span>" +
+            "<span>" + escapeHtml(formatDate(project.updatedAt)) + "</span>" +
+          "</div>" +
+          "<p>" + escapeHtml(summary) + "</p>" +
+          '<div class="project-tags">' +
+            project.stack.map((s) => '<span class="tag-chip">' + escapeHtml(s) + "</span>").join("") +
+          "</div>" +
+          '<h3 style="margin:14px 0 6px;font-size:0.95rem;font-family:var(--font-serif);">' + escapeHtml(t("modalFeatures")) + "</h3>" +
+          '<ul class="modal-features">' +
+            features.map((f) => "<li>" + escapeHtml(f) + "</li>").join("") +
+          "</ul>" +
+          '<div class="modal-footer">' +
+            '<a class="btn btn-primary" href="' + escapeHtml(project.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.github + "<span>" + escapeHtml(t("modalOpenRepo")) + "</span></a>" +
+            (project.demoUrl
+              ? '<a class="btn" href="' + escapeHtml(project.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.globe + "<span>" + escapeHtml(t("modalOpenDemo")) + "</span></a>"
+              : "") +
+          "</div>" +
+        "</div>" +
+      "</div>";
+
+    backdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    const closeBtn = document.getElementById("closeProjectModalBtn");
+    closeBtn.addEventListener("click", closeModals);
+    closeBtn.focus();
+  }
+
+  /* ==========================================================================
+     Search Modal (Ctrl+K)
+     ========================================================================== */
+  function buildSearchItems() {
+    const pages = [
+      { kind: "PAGE", title: t("navAbout"), sub: DATA.profile.fullName, href: "index.html" },
+      { kind: "PAGE", title: t("navProjects"), sub: t("projectsSubtitle"), href: "projects.html" },
+      { kind: "PAGE", title: t("navRepos"), sub: t("reposSubtitle"), href: "repositories.html" },
+      { kind: "PAGE", title: t("navCv"), sub: t("cvSubtitle"), href: "cv.html" }
+    ];
+    const projects = DATA.projects.map((p) => ({
+      kind: p.category.toUpperCase(),
+      title: p.name,
+      sub: p.stack.join(", "),
+      projectId: p.id,
+      searchBlob: (p.name + " " + p.repoName + " " + p.stack.join(" ") + " " + p.summary.en + " " + p.summary.id).toLowerCase()
+    }));
+    return pages.map((pg) => ({
+      ...pg,
+      searchBlob: (pg.title + " " + pg.sub).toLowerCase()
+    })).concat(projects);
+  }
+
+  function openSearchModal(triggerEl) {
+    const backdrop = document.getElementById("searchModal");
+    if (!backdrop) return;
+    state.lastFocusedEl = triggerEl || document.activeElement;
+    state.searchActiveIndex = 0;
+
+    backdrop.innerHTML =
+      '<div class="modal-dialog" role="dialog" aria-modal="true" aria-label="' + escapeHtml(t("openSearch")) + '">' +
+        '<div class="search-input-row">' +
+          ICONS.search +
+          '<label for="searchModalInput" class="sr-only">' + escapeHtml(t("searchModalPlaceholder")) + "</label>" +
+          '<input type="search" id="searchModalInput" class="search-modal-input" placeholder="' + escapeHtml(t("searchModalPlaceholder")) + '" autocomplete="off">' +
+          '<button type="button" class="icon-btn" id="closeSearchModalBtn" aria-label="' + escapeHtml(t("modalClose")) + '">' + ICONS.close + "</button>" +
+        "</div>" +
+        '<ul class="search-results-list" id="searchResultsList" role="listbox"></ul>' +
+        '<div class="search-modal-foot">' +
+          "<span>" + escapeHtml(t("searchHintNav")) + "</span>" +
+          "<span>" + escapeHtml(t("searchHintEsc")) + "</span>" +
+        "</div>" +
+      "</div>";
+
+    backdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    const input = document.getElementById("searchModalInput");
+    const closeBtn = document.getElementById("closeSearchModalBtn");
+    closeBtn.addEventListener("click", closeModals);
+
+    function renderList() {
+      const q = input.value.trim().toLowerCase();
+      const all = buildSearchItems();
+      const matches = q ? all.filter((item) => item.searchBlob.includes(q)) : all.slice(0, 8);
+      const list = document.getElementById("searchResultsList");
+      if (!matches.length) {
+        list.innerHTML = '<li style="padding:20px 14px;color:var(--text-muted);font-size:0.9rem;text-align:center;">' + escapeHtml(t("searchNoResults")) + "</li>";
+        return;
+      }
+      if (state.searchActiveIndex >= matches.length) state.searchActiveIndex = 0;
+
+      list.innerHTML = matches.map((item, idx) =>
+        '<li><button type="button" class="search-result-btn' + (idx === state.searchActiveIndex ? " is-active" : "") + '" data-idx="' + idx + '">' +
+          "<span><span class=\"search-result-title\">" + escapeHtml(item.title) + "</span><span class=\"search-result-sub\">" + escapeHtml(item.sub) + "</span></span>" +
+          '<span class="search-result-kind">' + escapeHtml(item.kind) + "</span>" +
+        "</button></li>"
+      ).join("");
+
+      list.querySelectorAll(".search-result-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = matches[parseInt(btn.getAttribute("data-idx"), 10)];
+          activateSearchItem(picked);
+        });
+      });
+
+      list._matches = matches;
+    }
+
+    function activateSearchItem(item) {
+      if (!item) return;
+      closeModals();
+      if (item.href) {
+        window.location.href = item.href;
+      } else if (item.projectId) {
+        openProjectModal(item.projectId);
+      }
+    }
+
+    input.addEventListener("input", () => {
+      state.searchActiveIndex = 0;
+      renderList();
+    });
+
+    input.addEventListener("keydown", (e) => {
+      const list = document.getElementById("searchResultsList");
+      const matches = (list && list._matches) || [];
+      if (!matches.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        state.searchActiveIndex = (state.searchActiveIndex + 1) % matches.length;
+        renderList();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        state.searchActiveIndex = (state.searchActiveIndex - 1 + matches.length) % matches.length;
+        renderList();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        activateSearchItem(matches[state.searchActiveIndex]);
+      }
+    });
+
+    renderList();
+    input.focus();
+  }
+
+  function closeModals() {
+    const pm = document.getElementById("projectModal");
+    const sm = document.getElementById("searchModal");
+    if (pm) pm.hidden = true;
+    if (sm) sm.hidden = true;
+    document.body.style.overflow = "";
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+      state.lastFocusedEl.focus();
+      state.lastFocusedEl = null;
+    }
+  }
+
+  function initGlobalModalHandlers() {
+    ["projectModal", "searchModal"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("click", (e) => {
+          if (e.target === el) closeModals();
+        });
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const pm = document.getElementById("projectModal");
+        const sm = document.getElementById("searchModal");
+        if ((pm && !pm.hidden) || (sm && !sm.hidden)) {
+          e.preventDefault();
+          closeModals();
+          return;
+        }
+        const navList = document.getElementById("navLinksList");
+        const menuBtn = document.getElementById("menuToggleBtn");
+        if (navList && navList.classList.contains("is-open")) {
+          navList.classList.remove("is-open");
+          if (menuBtn) {
+            menuBtn.setAttribute("aria-expanded", "false");
+            menuBtn.innerHTML = ICONS.menu;
+            menuBtn.focus();
+          }
+        }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearchModal();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     Page Renderers
+     ========================================================================== */
+  function renderCurrentPage() {
+    if (state.page === "about") renderAboutPage();
+    if (state.page === "projects") renderProjectsPage();
+    if (state.page === "repositories") renderRepositoriesPage();
+    if (state.page === "cv") renderCvPage();
+  }
+
+  /* 1. ABOUT PAGE */
+  function renderAboutPage() {
+    const roleEl = document.getElementById("aboutRole");
+    if (roleEl) roleEl.textContent = DATA.profile.role[state.lang];
+
+    const bioEl = document.getElementById("aboutBio");
+    if (bioEl) {
+      bioEl.innerHTML =
+        DATA.profile.bio[state.lang].map((p) => "<p>" + escapeHtml(p) + "</p>").join("") +
+        '<div class="about-quick-links">' +
+          '<a class="btn btn-primary" href="projects.html">' + escapeHtml(t("browseProjectsBtn")) + "</a>" +
+          '<a class="btn" href="cv.html">' + escapeHtml(t("viewCvBtn")) + "</a>" +
+        "</div>";
+    }
+
+    const newsTitleEl = document.getElementById("newsHeading");
+    if (newsTitleEl) newsTitleEl.textContent = t("newsTitle");
+
+    const newsBody = document.getElementById("newsTableBody");
+    if (newsBody) {
+      newsBody.innerHTML = DATA.news.map((item) =>
+        "<tr>" +
+          '<th scope="row">' + escapeHtml(item.date) + "</th>" +
+          "<td>" + escapeHtml(item[state.lang]) + ' <button type="button" class="btn btn-compact" style="margin-left:6px;min-height:28px;padding:0 8px;" data-open-project="' + escapeHtml(item.projectId) + '">' + escapeHtml(t("detailsBtn")) + "</button></td>" +
+        "</tr>"
+      ).join("");
+    }
+
+    const selHeading = document.getElementById("selectedHeading");
+    if (selHeading) selHeading.textContent = t("selectedTitle");
+
+    const viewAllLink = document.getElementById("viewAllProjectsLink");
+    if (viewAllLink) viewAllLink.textContent = t("viewAllProjects");
+
+    const selList = document.getElementById("selectedProjectsList");
+    if (selList) {
+      const selected = DATA.projects.filter((p) => p.selected);
+      selList.innerHTML = selected.map((p) =>
+        '<li class="selected-item">' +
+          '<div class="selected-abbr-col">' +
+            (p.previewImage
+              ? '<a class="selected-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                  '<img class="selected-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="320" height="200" loading="lazy">' +
+                "</a>"
+              : "") +
+            '<div class="selected-meta-row">' +
+              '<span class="stack-abbr">' + escapeHtml(p.abbr) + "</span>" +
+              '<span class="selected-date">' + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
+            "</div>" +
+          "</div>" +
+          "<div>" +
+            '<h3 class="selected-title">' + escapeHtml(p.name) + "</h3>" +
+            '<p class="selected-desc">' + escapeHtml(p.summary[state.lang]) + "</p>" +
+            '<p class="selected-tech">' + escapeHtml(p.stack.join(" / ")) + "</p>" +
+            '<div class="action-row">' +
+              '<a class="btn btn-compact" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("codeBtn")) + "</a>" +
+              (p.demoUrl ? '<a class="btn btn-compact" href="' + escapeHtml(p.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("demoBtn")) + "</a>" : "") +
+              '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(p.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
+            "</div>" +
+          "</div>" +
+        "</li>"
+      ).join("");
+    }
+
+    const contactNote = document.getElementById("contactNote");
+    if (contactNote) contactNote.textContent = DATA.profile.contactNote[state.lang];
+
+    bindProjectDetailTriggers();
+  }
+
+  /* 2. PROJECTS PAGE */
+  function renderProjectsPage() {
+    const titleEl = document.getElementById("projectsTitle");
+    const subEl = document.getElementById("projectsSubtitle");
+    if (titleEl) titleEl.textContent = t("projectsTitle");
+    if (subEl) subEl.textContent = t("projectsSubtitle");
+
+    const filterAllBtn = document.getElementById("filterCatAll");
+    const filterWorkBtn = document.getElementById("filterCatWork");
+    const filterFunBtn = document.getElementById("filterCatFun");
+    if (filterAllBtn) {
+      filterAllBtn.textContent = t("filterAll") + " (" + DATA.projects.length + ")";
+      filterAllBtn.setAttribute("aria-pressed", state.projectFilter.category === "all" ? "true" : "false");
+    }
+    if (filterWorkBtn) {
+      filterWorkBtn.textContent = t("filterWork");
+      filterWorkBtn.setAttribute("aria-pressed", state.projectFilter.category === "work" ? "true" : "false");
+    }
+    if (filterFunBtn) {
+      filterFunBtn.textContent = t("filterFun");
+      filterFunBtn.setAttribute("aria-pressed", state.projectFilter.category === "fun" ? "true" : "false");
+    }
+
+    const langSelect = document.getElementById("projectLangSelect");
+    if (langSelect) {
+      const langs = Array.from(new Set(DATA.projects.map((p) => p.primaryLanguage)));
+      const currentVal = state.projectFilter.language;
+      langSelect.innerHTML =
+        '<option value="all">' + escapeHtml(t("langAll")) + "</option>" +
+        langs.map((l) => '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + "</option>").join("");
+      langSelect.value = currentVal;
+    }
+
+    const searchInput = document.getElementById("projectSearchInput");
+    if (searchInput) {
+      searchInput.placeholder = t("searchPlaceholder");
+      if (searchInput.value !== state.projectFilter.query) {
+        searchInput.value = state.projectFilter.query;
+      }
+    }
+
+    const q = state.projectFilter.query.trim().toLowerCase();
+    const filtered = DATA.projects.filter((p) => {
+      if (state.projectFilter.category !== "all" && p.category !== state.projectFilter.category) return false;
+      if (state.projectFilter.language !== "all" && p.primaryLanguage !== state.projectFilter.language) return false;
+      if (q) {
+        const hay = (p.name + " " + p.repoName + " " + p.stack.join(" ") + " " + p.summary.en + " " + p.summary.id).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const summaryEl = document.getElementById("projectsCount");
+    if (summaryEl) {
+      summaryEl.textContent = t("showingCount")
+        .replace("{shown}", String(filtered.length))
+        .replace("{total}", String(DATA.projects.length));
+    }
+
+    const container = document.getElementById("projectsContainer");
+    if (!container) return;
+
+    if (!filtered.length) {
+      container.innerHTML =
+        '<div class="state-box">' +
+          "<h3>" + escapeHtml(t("emptyProjectsTitle")) + "</h3>" +
+          "<p>" + escapeHtml(t("emptyProjectsBody")) + "</p>" +
+          '<button type="button" class="btn btn-primary" id="resetProjectFiltersBtn">' + escapeHtml(t("resetFilters")) + "</button>" +
+        "</div>";
+      document.getElementById("resetProjectFiltersBtn").addEventListener("click", () => {
+        state.projectFilter = { category: "all", language: "all", query: "" };
+        renderProjectsPage();
+      });
+      return;
+    }
+
+    const workItems = filtered.filter((p) => p.category === "work");
+    const funItems = filtered.filter((p) => p.category === "fun");
+    let html = "";
+
+    if (workItems.length) {
+      html +=
+        '<section class="category-section" aria-labelledby="catWorkHeading">' +
+          '<div class="category-heading"><h2 id="catWorkHeading">' + escapeHtml(t("workCategory")) + "</h2></div>" +
+          '<div class="projects-grid-work">' +
+            workItems.map((p) => renderProjectCard(p, false)).join("") +
+          "</div>" +
+        "</section>";
+    }
+
+    if (funItems.length) {
+      html +=
+        '<section class="category-section" aria-labelledby="catFunHeading">' +
+          '<div class="category-heading"><h2 id="catFunHeading">' + escapeHtml(t("funCategory")) + "</h2></div>" +
+          '<div class="projects-grid-fun">' +
+            funItems.map((p) => renderProjectCard(p, true)).join("") +
+          "</div>" +
+        "</section>";
+    }
+
+    container.innerHTML = html;
+    bindProjectDetailTriggers();
+  }
+
+  function renderProjectCard(p, isFun) {
+    return (
+      '<article class="project-card' + (isFun ? " project-card-fun" : "") + '">' +
+        "<div>" +
+          (p.previewImage
+            ? '<a class="project-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                '<img class="project-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="640" height="400" loading="lazy">' +
+              "</a>"
+            : "") +
+          '<div class="project-card-top">' +
+            '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(p.primaryLanguage) + '"></span>' + escapeHtml(p.primaryLanguage) + "</span>" +
+            "<span>" + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
+          "</div>" +
+          "<h3>" + escapeHtml(p.name) + "</h3>" +
+          "<p>" + escapeHtml(p.summary[state.lang]) + "</p>" +
+          '<div class="project-tags">' +
+            p.stack.slice(0, isFun ? 3 : 5).map((tag) => '<span class="tag-chip">' + escapeHtml(tag) + "</span>").join("") +
+          "</div>" +
+        "</div>" +
+        '<div class="action-row">' +
+          '<a class="btn btn-compact" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("codeBtn")) + "</a>" +
+          (p.demoUrl ? '<a class="btn btn-compact" href="' + escapeHtml(p.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("demoBtn")) + "</a>" : "") +
+          '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(p.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function initProjectsControls() {
+    if (state.page !== "projects") return;
+    [
+      { id: "filterCatAll", val: "all" },
+      { id: "filterCatWork", val: "work" },
+      { id: "filterCatFun", val: "fun" }
+    ].forEach((btnCfg) => {
+      const btn = document.getElementById(btnCfg.id);
+      if (btn) {
+        btn.addEventListener("click", () => {
+          state.projectFilter.category = btnCfg.val;
+          renderProjectsPage();
+        });
+      }
+    });
+
+    const langSelect = document.getElementById("projectLangSelect");
+    if (langSelect) {
+      langSelect.addEventListener("change", (e) => {
+        state.projectFilter.language = e.target.value;
+        renderProjectsPage();
+      });
+    }
+
+    const searchInput = document.getElementById("projectSearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        state.projectFilter.query = e.target.value;
+        renderProjectsPage();
+      });
+    }
+  }
+
+  /* 3. REPOSITORIES PAGE */
+  function renderRepositoriesPage() {
+    const titleEl = document.getElementById("reposTitle");
+    const subEl = document.getElementById("reposSubtitle");
+    if (titleEl) titleEl.textContent = t("reposTitle");
+    if (subEl) subEl.textContent = t("reposSubtitle");
+
+    const profileCard = document.getElementById("ghProfileCard");
+    if (profileCard) {
+      let statusText = t("syncSnapshot");
+      if (state.syncStatus === "loading") statusText = t("syncing");
+      if (state.syncStatus === "synced") statusText = t("syncSuccess");
+
+      profileCard.innerHTML =
+        '<img class="gh-avatar" src="' + escapeHtml(DATA.profile.avatar) + '" alt="' + escapeHtml(DATA.profile.fullName) + '" width="68" height="68">' +
+        '<div class="gh-profile-info">' +
+          '<h2><a href="' + escapeHtml(DATA.profile.githubUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(DATA.profile.handle) + "</a></h2>" +
+          "<p>" + escapeHtml(DATA.profile.role[state.lang]) + "</p>" +
+          '<div class="gh-stats-row">' +
+            "<span><strong>" + state.profileStats.publicRepos + "</strong> " + escapeHtml(t("reposPublicLabel")) + "</span>" +
+            "<span><strong>" + state.profileStats.followers + "</strong> " + escapeHtml(t("reposFollowersLabel")) + "</span>" +
+            "<span><strong>" + state.profileStats.following + "</strong> " + escapeHtml(t("reposFollowingLabel")) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="gh-sync-col">' +
+          '<button type="button" class="btn" id="syncGithubBtn"' + (state.syncStatus === "loading" ? " disabled" : "") + ">" +
+            ICONS.refresh + "<span>" + escapeHtml(state.syncStatus === "loading" ? t("syncing") : t("syncGithub")) + "</span>" +
+          "</button>" +
+          '<span class="sync-note">' + escapeHtml(statusText) + "</span>" +
+        "</div>";
+
+      document.getElementById("syncGithubBtn").addEventListener("click", syncLiveGithub);
+    }
+
+    const banner = document.getElementById("repoStatusBanner");
+    if (banner) {
+      if (state.syncStatus === "error") {
+        banner.hidden = false;
+        banner.innerHTML =
+          "<span>" + escapeHtml(t("syncError")) + "</span>" +
+          '<button type="button" class="btn btn-compact" id="retrySyncBtn">' + escapeHtml(t("retrySync")) + "</button>";
+        document.getElementById("retrySyncBtn").addEventListener("click", syncLiveGithub);
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    /* Compute real primary language share across the 14 original repositories */
+    const counts = {};
+    state.repos.forEach((r) => {
+      const l = r.primaryLanguage || "Other";
+      counts[l] = (counts[l] || 0) + 1;
+    });
+    const total = state.repos.length || 1;
+    const sortedLangs = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+    const barEl = document.getElementById("langBar");
+    const legendEl = document.getElementById("langLegend");
+    if (barEl && legendEl) {
+      barEl.innerHTML = sortedLangs.map(([langName, count]) =>
+        '<div style="width:' + ((count / total) * 100).toFixed(1) + "%;background:" + langColor(langName) + ';" title="' + escapeHtml(langName + ": " + count) + '"></div>'
+      ).join("");
+      legendEl.innerHTML = sortedLangs.map(([langName, count]) =>
+        '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(langName) + '"></span>' + escapeHtml(langName) + " (" + count + ")</span>"
+      ).join("");
+    }
+
+    const langSelect = document.getElementById("repoLangSelect");
+    if (langSelect) {
+      const current = state.repoFilter.language;
+      langSelect.innerHTML =
+        '<option value="all">' + escapeHtml(t("langAll")) + "</option>" +
+        sortedLangs.map(([l]) => '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + "</option>").join("");
+      langSelect.value = current;
+    }
+
+    const sortSelect = document.getElementById("repoSortSelect");
+    if (sortSelect) {
+      sortSelect.innerHTML =
+        '<option value="updated">' + escapeHtml(t("sortUpdated")) + "</option>" +
+        '<option value="stars">' + escapeHtml(t("sortStars")) + "</option>" +
+        '<option value="name">' + escapeHtml(t("sortName")) + "</option>";
+      sortSelect.value = state.repoFilter.sort;
+    }
+
+    const searchInput = document.getElementById("repoSearchInput");
+    if (searchInput) {
+      searchInput.placeholder = t("searchPlaceholder");
+      if (searchInput.value !== state.repoFilter.query) {
+        searchInput.value = state.repoFilter.query;
+      }
+    }
+
+    const grid = document.getElementById("reposContainer");
+    if (!grid) return;
+
+    if (state.syncStatus === "loading") {
+      grid.innerHTML =
+        '<div class="skeleton-grid" aria-busy="true" aria-label="' + escapeHtml(t("syncing")) + '">' +
+          [1, 2, 3, 4].map(() =>
+            '<div class="skeleton-card"><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div></div>'
+          ).join("") +
+        "</div>";
+      return;
+    }
+
+    const q = state.repoFilter.query.trim().toLowerCase();
+    let list = state.repos.filter((r) => {
+      if (state.repoFilter.language !== "all" && r.primaryLanguage !== state.repoFilter.language) return false;
+      if (q) {
+        const hay = (r.repoName + " " + r.name + " " + r.primaryLanguage + " " + r.summary.en + " " + r.summary.id).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (state.repoFilter.sort === "stars") {
+      list.sort((a, b) => (b.stars - a.stars) || b.updatedAt.localeCompare(a.updatedAt));
+    } else if (state.repoFilter.sort === "name") {
+      list.sort((a, b) => a.repoName.localeCompare(b.repoName));
+    } else {
+      list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    }
+
+    if (!list.length) {
+      grid.innerHTML =
+        '<div class="state-box">' +
+          "<h3>" + escapeHtml(t("emptyReposTitle")) + "</h3>" +
+          "<p>" + escapeHtml(t("emptyReposBody")) + "</p>" +
+          '<button type="button" class="btn btn-primary" id="resetRepoFiltersBtn">' + escapeHtml(t("resetFilters")) + "</button>" +
+        "</div>";
+      document.getElementById("resetRepoFiltersBtn").addEventListener("click", () => {
+        state.repoFilter = { language: "all", sort: "updated", query: "" };
+        renderRepositoriesPage();
+      });
+      return;
+    }
+
+    grid.innerHTML =
+      '<div class="repos-grid">' +
+        list.map((r) =>
+          '<article class="repo-card">' +
+            "<div>" +
+              '<div class="repo-header">' +
+                '<a class="repo-name" href="' + escapeHtml(r.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.repoName) + "</a>" +
+                '<span class="repo-scope">' + escapeHtml(titleCaseWord(r.category)) + "</span>" +
+              "</div>" +
+              '<p class="repo-desc">' + escapeHtml(r.summary[state.lang]) + "</p>" +
+            "</div>" +
+            '<div class="repo-footer">' +
+              '<div class="repo-meta-left">' +
+                '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(r.primaryLanguage) + '"></span>' + escapeHtml(r.primaryLanguage) + "</span>" +
+                '<span class="repo-stat" aria-label="Stars">' + ICONS.star + " " + r.stars + "</span>" +
+                "<span>" + escapeHtml(formatDate(r.updatedAt)) + "</span>" +
+              "</div>" +
+              '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(r.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
+            "</div>" +
+          "</article>"
+        ).join("") +
+      "</div>";
+
+    bindProjectDetailTriggers();
+  }
+
+  async function syncLiveGithub() {
+    state.syncStatus = "loading";
+    renderRepositoriesPage();
+    try {
+      const [userRes, reposRes] = await Promise.all([
+        fetch("https://api.github.com/users/" + DATA.profile.handle),
+        fetch("https://api.github.com/users/" + DATA.profile.handle + "/repos?per_page=100&sort=updated")
+      ]);
+      if (!userRes.ok || !reposRes.ok) throw new Error("GitHub API returned non-OK status");
+      const userJson = await userRes.json();
+      const reposJson = await reposRes.json();
+
+      state.profileStats = {
+        publicRepos: userJson.public_repos ?? DATA.profile.publicRepos,
+        followers: userJson.followers ?? DATA.profile.followers,
+        following: userJson.following ?? DATA.profile.following
+      };
+
+      const liveByName = new Map(reposJson.map((r) => [r.name, r]));
+      state.repos = DATA.projects.map((p) => {
+        const live = liveByName.get(p.repoName);
+        if (!live) return { ...p };
+        return {
+          ...p,
+          stars: typeof live.stargazers_count === "number" ? live.stargazers_count : p.stars,
+          forks: typeof live.forks_count === "number" ? live.forks_count : p.forks,
+          primaryLanguage: live.language || p.primaryLanguage,
+          updatedAt: live.pushed_at ? live.pushed_at.slice(0, 10) : p.updatedAt
+        };
+      });
+
+      state.syncStatus = "synced";
+      renderRepositoriesPage();
+    } catch (err) {
+      state.syncStatus = "error";
+      renderRepositoriesPage();
+    }
+  }
+
+  function initReposControls() {
+    if (state.page !== "repositories") return;
+    const langSelect = document.getElementById("repoLangSelect");
+    const sortSelect = document.getElementById("repoSortSelect");
+    const searchInput = document.getElementById("repoSearchInput");
+
+    if (langSelect) {
+      langSelect.addEventListener("change", (e) => {
+        state.repoFilter.language = e.target.value;
+        renderRepositoriesPage();
+      });
+    }
+    if (sortSelect) {
+      sortSelect.addEventListener("change", (e) => {
+        state.repoFilter.sort = e.target.value;
+        renderRepositoriesPage();
+      });
+    }
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        state.repoFilter.query = e.target.value;
+        renderRepositoriesPage();
+      });
+    }
+  }
+
+  /* 4. CV PAGE */
+  function renderCvPage() {
+    const titleEl = document.getElementById("cvTitle");
+    const subEl = document.getElementById("cvSubtitle");
+    const printBtn = document.getElementById("printCvBtn");
+    if (titleEl) titleEl.textContent = t("cvTitle");
+    if (subEl) subEl.textContent = t("cvSubtitle");
+    if (printBtn) printBtn.innerHTML = ICONS.printer + "<span>" + escapeHtml(t("printCv")) + "</span>";
+
+    const genHeading = document.getElementById("cvGeneralHeading");
+    const genTable = document.getElementById("cvGeneralTable");
+    if (genHeading) genHeading.textContent = t("cvGeneralTitle");
+    if (genTable) {
+      genTable.innerHTML =
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelName")) + "</th><td>" + escapeHtml(DATA.profile.fullName) + "</td></tr>" +
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelSchool")) + "</th><td>" + escapeHtml(DATA.profile.school) + "</td></tr>" +
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelMajor")) + "</th><td>" + escapeHtml(DATA.profile.major) + "</td></tr>" +
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelFocus")) + "</th><td>" + escapeHtml(t("cvFocusVal")) + "</td></tr>" +
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelGithub")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.githubUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">github.com/" + escapeHtml(DATA.profile.handle) + "</a></td></tr>" +
+        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelWebsite")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.websiteUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">hugo10-bit.github.io/Company-s-Profile</a></td></tr>";
+    }
+
+    const skillsHeading = document.getElementById("cvSkillsHeading");
+    const skillsTable = document.getElementById("cvSkillsTable");
+    if (skillsHeading) skillsHeading.textContent = t("cvSkillsTitle");
+    if (skillsTable) {
+      skillsTable.innerHTML = DATA.cv.skills.map((row) =>
+        '<tr><th scope="row">' + escapeHtml(row.group[state.lang]) + "</th><td>" + escapeHtml(row.items) + "</td></tr>"
+      ).join("");
+    }
+
+    const projHeading = document.getElementById("cvProjectsHeading");
+    const projList = document.getElementById("cvProjectsList");
+    if (projHeading) projHeading.textContent = t("cvProjectsTitle");
+    if (projList) {
+      const keyProjects = DATA.projects.filter((p) => p.category === "work" || p.id === "uno-for-my-gf");
+      projList.innerHTML = keyProjects.map((p) =>
+        '<div class="cv-timeline-item">' +
+          '<div class="cv-date-pill">' + escapeHtml(formatDate(p.updatedAt)) + "</div>" +
+          "<div>" +
+            '<h3 class="cv-item-title">' + escapeHtml(p.name) + "</h3>" +
+            '<p class="cv-item-sub">' + escapeHtml(p.stack.join(", ")) + "</p>" +
+            '<p class="cv-item-desc">' + escapeHtml(p.summary[state.lang]) + "</p>" +
+          "</div>" +
+        "</div>"
+      ).join("");
+    }
+  }
+
+  function initCvControls() {
+    if (state.page !== "cv") return;
+    const printBtn = document.getElementById("printCvBtn");
+    if (printBtn) {
+      printBtn.addEventListener("click", () => {
+        window.print();
+      });
+    }
+  }
+
+  function bindProjectDetailTriggers() {
+    document.querySelectorAll("[data-open-project]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.getAttribute("data-open-project");
+        openProjectModal(id, e.currentTarget);
+      });
+    });
+  }
+
+  /* ==========================================================================
+     Bootstrap
+     ========================================================================== */
+  document.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.setAttribute("lang", state.lang);
+    renderShell();
+    initScrollProgress();
+    initGlobalModalHandlers();
+    initProjectsControls();
+    initReposControls();
+    initCvControls();
+    renderCurrentPage();
+  });
+})();

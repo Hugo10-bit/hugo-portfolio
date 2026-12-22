@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repositories | Hugo Putra Pratama</title>
+  <meta name="description" content="GitHub repositories and language statistics for Hugo10-bit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Roboto+Slab:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("hugo-portfolio-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="repositories">
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader"></header>
+
+  <main id="mainContent" class="main-content">
+    <header class="page-header">
+      <h1 class="page-title" id="reposTitle">Repositories</h1>
+      <p class="page-subtitle" id="reposSubtitle">Open-source repositories and language overview from github.com/Hugo10-bit.</p>
+    </header>
+
+    <section class="gh-profile-card" id="ghProfileCard" aria-label="GitHub profile summary"></section>
+
+    <div class="state-banner" id="repoStatusBanner" role="status" aria-live="polite" hidden></div>
+
+    <section class="lang-breakdown" aria-label="Primary language breakdown">
+      <div class="lang-bar" id="langBar"></div>
+      <div class="lang-legend" id="langLegend"></div>
+    </section>
+
+    <section class="filter-toolbar" aria-label="Repository filters">
+      <div class="filter-group">
+        <label for="repoLangSelect" class="sr-only">Filter repositories by language</label>
+        <select id="repoLangSelect" class="filter-select" style="min-width:160px;">
+          <option value="all">All languages</option>
+        </select>
+
+        <label for="repoSortSelect" class="sr-only">Sort repositories</label>
+        <select id="repoSortSelect" class="filter-select" style="min-width:190px;">
+          <option value="updated">Sort: Recently updated</option>
+        </select>
+      </div>
+
+      <div class="filter-search-wrap">
+        <label for="repoSearchInput" class="sr-only">Search repositories</label>
+        <input type="search" id="repoSearchInput" class="filter-input" placeholder="Filter by name or stack...">
+      </div>
+    </section>
+
+    <div id="reposContainer"></div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <div class="modal-backdrop" id="projectModal" hidden></div>
+  <div class="modal-backdrop" id="searchModal" hidden></div>
+
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

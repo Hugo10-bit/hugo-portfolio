@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV | Hugo Putra Pratama</title>
+  <meta name="description" content="Curriculum Vitae of Hugo Putra Pratama (Hugo10-bit), Student Developer focused on Web and UI/UX.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Roboto+Slab:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("hugo-portfolio-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="cv">
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader"></header>
+
+  <main id="mainContent" class="main-content">
+    <div class="cv-header-row">
+      <header class="page-header" style="margin-bottom:0;">
+        <h1 class="page-title" id="cvTitle">CV</h1>
+        <p class="page-subtitle" id="cvSubtitle">Summary of skills, technical focus, and shipped software projects by Hugo Putra Pratama.</p>
+      </header>
+      <button type="button" class="btn btn-primary no-print" id="printCvBtn">Print / Save PDF</button>
+    </div>
+
+    <section class="cv-section" aria-labelledby="cvGeneralHeading">
+      <h2 id="cvGeneralHeading">General Information</h2>
+      <table class="cv-table">
+        <tbody id="cvGeneralTable"></tbody>
+      </table>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cvSkillsHeading">
+      <h2 id="cvSkillsHeading">Technical Skills</h2>
+      <table class="cv-table">
+        <tbody id="cvSkillsTable"></tbody>
+      </table>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cvProjectsHeading">
+      <h2 id="cvProjectsHeading">Key Shipped Projects</h2>
+      <div id="cvProjectsList"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <div class="modal-backdrop" id="projectModal" hidden></div>
+  <div class="modal-backdrop" id="searchModal" hidden></div>
+
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

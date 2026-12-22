@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects | Hugo Putra Pratama</title>
+  <meta name="description" content="All 14 original software and creative web projects by Hugo Putra Pratama (Hugo10-bit).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Roboto+Slab:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("hugo-portfolio-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="projects">
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader"></header>
+
+  <main id="mainContent" class="main-content">
+    <header class="page-header">
+      <h1 class="page-title" id="projectsTitle">Projects</h1>
+      <p class="page-subtitle" id="projectsSubtitle">All 14 original repositories from GitHub, grouped into web applications (Work) and interactive creative experiments (Fun).</p>
+    </header>
+
+    <section class="filter-toolbar" aria-label="Project filters">
+      <div class="filter-group" role="group" aria-label="Category filter">
+        <button type="button" class="filter-btn" id="filterCatAll" aria-pressed="true">All (14)</button>
+        <button type="button" class="filter-btn" id="filterCatWork" aria-pressed="false">Work (8)</button>
+        <button type="button" class="filter-btn" id="filterCatFun" aria-pressed="false">Fun (6)</button>
+      </div>
+
+      <div class="filter-group" style="flex:1;justify-content:flex-end;">
+        <label for="projectLangSelect" class="sr-only">Filter by primary language</label>
+        <select id="projectLangSelect" class="filter-select" style="max-width:170px;">
+          <option value="all">All languages</option>
+        </select>
+
+        <div class="filter-search-wrap">
+          <label for="projectSearchInput" class="sr-only">Filter projects by keyword</label>
+          <input type="search" id="projectSearchInput" class="filter-input" placeholder="Filter by name or stack...">
+        </div>
+      </div>
+    </section>
+
+    <p class="results-summary" id="projectsCount" aria-live="polite"></p>
+    <div id="projectsContainer"></div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <div class="modal-backdrop" id="projectModal" hidden></div>
+  <div class="modal-backdrop" id="searchModal" hidden></div>
+
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
