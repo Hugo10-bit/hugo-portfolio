@@ -294,7 +294,14 @@
 
   window.PORTFOLIO_SCROLL = {
     refresh: refreshScrollMotion,
-    setPaused: pauseScrollMotion
+    setPaused: pauseScrollMotion,
+    scrollTop: function () {
+      if (lenis) {
+        lenis.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
   };
 
   function runHugoLoader(onComplete) {

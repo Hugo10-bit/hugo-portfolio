@@ -352,8 +352,225 @@
     renderChatWidget();
   }
 
+  const PAGE_ORDER = { about: 0, projects: 1, repositories: 2, cv: 3 };
+  const PAGE_FILES = {
+    "index.html": "about",
+    "": "about",
+    "projects.html": "projects",
+    "repositories.html": "repositories",
+    "cv.html": "cv"
+  };
+  const pageCache = new Map();
+  let navSeq = 0;
+
+  function resolveInternalPage(href) {
+    if (!href) return null;
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return null;
+      if (url.hash && url.pathname === window.location.pathname) return null;
+      const file = url.pathname.split("/").pop() || "";
+      if (Object.prototype.hasOwnProperty.call(PAGE_FILES, file)) {
+        return { url: url.href, path: file || "index.html", page: PAGE_FILES[file] };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function fetchPageData(targetUrl) {
+    if (pageCache.has(targetUrl)) return pageCache.get(targetUrl);
+    const res = await fetch(targetUrl, { headers: { "X-Requested-With": "seamless-tabs" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const main = doc.getElementById("mainContent");
+    if (!main) throw new Error("Missing mainContent");
+    const parsed = {
+      title: doc.title,
+      page: doc.body.getAttribute("data-page") || "about",
+      mainHtml: main.innerHTML
+    };
+    pageCache.set(targetUrl, parsed);
+    return parsed;
+  }
+
+  function updateTabIndicators(instant) {
+    const activeIdx = PAGE_ORDER[state.page] ?? 0;
+
+    /* Desktop top nav sliding underline */
+    const navList = document.getElementById("navLinksList");
+    const indicator = document.getElementById("navActiveIndicator");
+    if (navList && indicator) {
+      const activeLink = navList.querySelector('a[aria-current="page"]');
+      if (activeLink) {
+        const left = activeLink.offsetLeft + 11;
+        const width = Math.max(0, activeLink.offsetWidth - 22);
+        if (instant) {
+          indicator.style.transition = "none";
+        }
+        indicator.style.transform = "translateX(" + left + "px)";
+        indicator.style.width = width + "px";
+        indicator.style.opacity = "1";
+        if (instant) {
+          void indicator.offsetWidth;
+          indicator.style.transition = "";
+        }
+      }
+    }
+
+    /* Mobile bottom nav sliding top pill */
+    const mobInd = document.getElementById("mobileNavIndicator");
+    if (mobInd) {
+      if (instant) mobInd.style.transition = "none";
+      mobInd.style.transform = "translateX(" + (activeIdx * 100) + "%)";
+      if (instant) {
+        void mobInd.offsetWidth;
+        mobInd.style.transition = "";
+      }
+    }
+  }
+
+  function syncNavCurrentState() {
+    document.querySelectorAll('#navLinksList a[data-nav-page], #mobileBottomNav a[data-nav-page]').forEach((a) => {
+      const isCurrent = a.getAttribute("data-nav-page") === state.page;
+      if (isCurrent) {
+        a.setAttribute("aria-current", "page");
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+    updateTabIndicators(false);
+  }
+
+  async function navigateSeamless(targetHref, pushHistory) {
+    const info = resolveInternalPage(targetHref);
+    if (!info) {
+      window.location.href = targetHref;
+      return;
+    }
+    if (info.page === state.page && pushHistory) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (window.location.protocol === "file:") {
+      window.location.href = targetHref;
+      return;
+    }
+
+    const mySeq = ++navSeq;
+    const prevOrder = PAGE_ORDER[state.page] ?? 0;
+    const nextOrder = PAGE_ORDER[info.page] ?? 0;
+    const goingRight = nextOrder >= prevOrder;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const main = document.getElementById("mainContent");
+
+    /* Immediately slide active tab indicator for instant tactile response */
+    state.page = info.page;
+    document.body.setAttribute("data-page", state.page);
+    syncNavCurrentState();
+
+    const fetchPromise = fetchPageData(info.url);
+
+    if (main && !reduced) {
+      main.classList.remove("tab-enter-from-right", "tab-enter-from-left");
+      main.classList.add(goingRight ? "tab-exit-left" : "tab-exit-right");
+    }
+
+    try {
+      const [pageData] = await Promise.all([
+        fetchPromise,
+        reduced ? Promise.resolve() : new Promise((r) => window.setTimeout(r, 155))
+      ]);
+      if (mySeq !== navSeq) return;
+
+      if (pushHistory) {
+        window.history.pushState({ page: pageData.page, url: info.url }, "", info.path);
+      }
+
+      document.title = pageData.title;
+      state.page = pageData.page;
+      document.body.setAttribute("data-page", state.page);
+
+      if (main) {
+        main.innerHTML = pageData.mainHtml;
+        if (!reduced) {
+          main.classList.remove("tab-exit-left", "tab-exit-right");
+          main.classList.add(goingRight ? "tab-enter-from-right" : "tab-enter-from-left");
+        }
+      }
+
+      if (window.PORTFOLIO_SCROLL && window.PORTFOLIO_SCROLL.scrollTop) {
+        window.PORTFOLIO_SCROLL.scrollTop();
+      } else {
+        window.scrollTo(0, 0);
+      }
+      bindPageControls();
+      renderCurrentPage();
+      syncNavCurrentState();
+
+      if (main && !reduced) {
+        void main.offsetWidth;
+        window.requestAnimationFrame(() => {
+          main.classList.remove("tab-enter-from-right", "tab-enter-from-left");
+        });
+      }
+    } catch (err) {
+      window.location.href = info.url;
+    }
+  }
+
+  function initSeamlessTabs() {
+    if (window.location.protocol === "file:") return;
+
+    /* Seed cache with current initial page */
+    const currentMain = document.getElementById("mainContent");
+    if (currentMain) {
+      pageCache.set(window.location.href, {
+        title: document.title,
+        page: state.page,
+        mainHtml: currentMain.innerHTML
+      });
+    }
+
+    /* Prefetch internal tabs gently on hover / pointerenter for 0ms transitions */
+    document.addEventListener("pointerenter", (e) => {
+      const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!link) return;
+      const info = resolveInternalPage(link.getAttribute("href"));
+      if (info && !pageCache.has(info.url)) {
+        fetchPageData(info.url).catch(() => {});
+      }
+    }, true);
+
+    /* Intercept normal left-clicks on internal portfolio pages */
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const info = resolveInternalPage(link.getAttribute("href"));
+      if (!info) return;
+      e.preventDefault();
+      navigateSeamless(info.url, true);
+    });
+
+    /* Browser Back / Forward support */
+    window.addEventListener("popstate", () => {
+      navigateSeamless(window.location.href, false);
+    });
+
+    window.addEventListener("resize", () => {
+      updateTabIndicators(true);
+    });
+  }
+
+  function bindPageControls() {
+    initProjectsControls();
+    initReposControls();
+    initCvControls();
+  }
+
   /* ==========================================================================
-     Shared Header, Footer, Scroll Progress & Modals
+     Shared Header, Footer, Modals & Seamless Navigation Shell
      ========================================================================== */
   function renderShell() {
     const skipEl = document.querySelector(".skip-link");
@@ -375,8 +592,9 @@
         '<nav aria-label="Primary navigation">' +
         '<ul class="nav-links" id="navLinksList">' +
         navItems.map((item) =>
-          '<li><a href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" + escapeHtml(item.label) + "</a></li>"
+          '<li><a href="' + item.href + '" data-nav-page="' + item.id + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" + escapeHtml(item.label) + "</a></li>"
         ).join("") +
+        '<span class="nav-active-indicator" id="navActiveIndicator" aria-hidden="true"></span>' +
         "</ul>" +
         "</nav>" +
         '<div class="nav-controls">' +
@@ -414,12 +632,16 @@
       mobileNav.setAttribute("aria-label", "Mobile navigation");
       document.body.appendChild(mobileNav);
     }
-    mobileNav.innerHTML = navItems.map((item) =>
-      '<a class="mobile-nav-link" href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" +
-      item.icon +
-      "<span>" + escapeHtml(item.shortLabel) + "</span>" +
-      "</a>"
-    ).join("");
+    mobileNav.innerHTML =
+      '<span class="mobile-nav-indicator" id="mobileNavIndicator" aria-hidden="true"></span>' +
+      navItems.map((item) =>
+        '<a class="mobile-nav-link" href="' + item.href + '" data-nav-page="' + item.id + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" +
+        item.icon +
+        "<span>" + escapeHtml(item.shortLabel) + "</span>" +
+        "</a>"
+      ).join("");
+
+    window.requestAnimationFrame(() => updateTabIndicators(true));
 
     const footer = document.getElementById("siteFooter");
     if (footer) {
@@ -570,7 +792,7 @@
       if (!item) return;
       closeModals();
       if (item.href) {
-        window.location.href = item.href;
+        navigateSeamless(item.href, true);
       } else if (item.projectId) {
         openProjectModal(item.projectId);
       }
@@ -1265,9 +1487,8 @@
     document.documentElement.setAttribute("lang", state.lang);
     renderShell();
     initGlobalModalHandlers();
-    initProjectsControls();
-    initReposControls();
-    initCvControls();
+    initSeamlessTabs();
+    bindPageControls();
     renderCurrentPage();
     renderChatWidget();
   });
