@@ -10,8 +10,15 @@ window.PORTFOLIO_DATA = {
     restName: "Putra Pratama",
     fullName: "Hugo Putra Pratama",
     handle: "Hugo10-bit",
+    email: "hugoputra10@gmail.com",
+    phone: "+62 895-4136-71820",
+    phoneRaw: "0895413671820",
+    birthDate: {
+      en: "January 1, 2010",
+      id: "01 Januari 2010"
+    },
     githubUrl: "https://github.com/Hugo10-bit",
-    websiteUrl: "https://hugo10-bit.github.io/Company-s-Profile/",
+    websiteUrl: "https://hugoporto.vercel.app",
     avatar: "assets/img/profile.jpg",
     school: "SMK Telkom Banjarbaru",
     major: "Rekayasa Perangkat Lunak",
@@ -33,8 +40,8 @@ window.PORTFOLIO_DATA = {
       ]
     },
     contactNote: {
-      en: "The fastest way to inspect my work or get in touch is via GitHub.",
-      id: "Cara tercepat untuk melihat karya terbaru atau menghubungi saya adalah melalui GitHub."
+      en: "Feel free to reach out via email at hugoputra10@gmail.com or inspect my work on GitHub.",
+      id: "Silakan hubungi saya melalui email hugoputra10@gmail.com atau lihat karya terbaru di GitHub."
     }
   },
 
@@ -478,27 +485,35 @@ window.PORTFOLIO_DATA = {
     }
   ],
 
-  /* Verified CV data built strictly from Hugo10-bit real repositories and profile */
+  /* Verified CV data built strictly from Hugo Putra Pratama's real profile and projects */
   cv: {
+    headline: {
+      en: "Full-Stack Web Developer & UI/UX",
+      id: "Full-Stack Web Developer & UI/UX"
+    },
+    summary: {
+      en: "Student at SMK Telkom Banjarbaru majoring in Rekayasa Perangkat Lunak (Software Engineering) with hands-on experience building full-stack web applications and responsive user interfaces. Experienced with PHP, Laravel 12, Blade, JavaScript, MySQL, Python, Git, Docker, and Vercel across school information systems, food ordering platforms, and community portals.",
+      id: "Siswa SMK Telkom Banjarbaru jurusan Rekayasa Perangkat Lunak yang aktif membangun aplikasi web full-stack dan antarmuka pengguna yang responsif. Berpengalaman menggunakan PHP, Laravel 12, Blade, JavaScript, MySQL, Python, Git, Docker, dan Vercel untuk sistem informasi sekolah, aplikasi pemesanan kuliner, serta portal komunitas."
+    },
     education: [
       {
-        stage: { en: "Current", id: "Saat Ini" },
-        school: "SMK Telkom Banjarbaru",
+        years: { en: "2025 - Present", id: "2025 - Sekarang" },
+        school: "SMK TELKOM BANJARBARU",
         detail: {
-          en: "Vocational High School, Rekayasa Perangkat Lunak",
-          id: "Sekolah Menengah Kejuruan, Rekayasa Perangkat Lunak"
+          en: "Vocational High School, Rekayasa Perangkat Lunak (Software Engineering)",
+          id: "Sekolah Menengah Kejuruan, Rekayasa Perangkat Lunak (RPL)"
         }
       },
       {
-        stage: { en: "Junior High", id: "SMP" },
-        school: "SMPN 4 Banjarbaru",
+        years: { en: "2022 - 2025", id: "2022 - 2025" },
+        school: "SMPN 4 BANJARBARU",
         detail: {
           en: "Junior High School",
           id: "Sekolah Menengah Pertama"
         }
       },
       {
-        stage: { en: "Elementary", id: "SD" },
+        years: { en: "2016 - 2022", id: "2016 - 2022" },
         school: "SDN 2 LUT",
         detail: {
           en: "Elementary School",
@@ -506,30 +521,26 @@ window.PORTFOLIO_DATA = {
         }
       },
       {
-        stage: { en: "Kindergarten", id: "TK" },
-        school: "TK Rindam VI Mulawarman",
+        years: { en: "2014 - 2016", id: "2014 - 2016" },
+        school: "TK RINDAM VI MULAWARMAN",
         detail: {
-          en: "Early Childhood Education",
+          en: "Kindergarten",
           id: "Taman Kanak-Kanak"
         }
       }
     ],
     skills: [
       {
-        group: { en: "Backend & Frameworks", id: "Backend & Framework" },
-        items: "Laravel 12, PHP, Blade Templating, REST API Routes, Session Authentication"
+        group: { en: "Programming Languages & Tools", id: "Bahasa Pemrograman & Tools" },
+        items: "PHP, Laravel 12, Blade, JavaScript, HTML5, CSS3, MySQL, Python, Git, Docker, Vercel, GitHub Pages, Laragon"
       },
       {
-        group: { en: "Frontend & UI/UX", id: "Frontend & UI/UX" },
-        items: "HTML5, CSS3, Responsive Grid Layouts, JavaScript (ES6+), PWA (Manifest & Service Worker), Web Audio API"
+        group: { en: "Hard Skills", id: "Hard Skills" },
+        items: "Full-Stack Web Development, Database Design (MySQL), REST API, Responsive UI/UX, Progressive Web App (PWA)"
       },
       {
-        group: { en: "Database & Scripting", id: "Database & Skrip" },
-        items: "MySQL, SQL Migrations & Seeders, Python"
-      },
-      {
-        group: { en: "Deployment & Tooling", id: "Deployment & Alat Kerja" },
-        items: "Git, GitHub, GitHub Pages, Vercel, Docker, Laragon"
+        group: { en: "Soft Skills", id: "Soft Skills" },
+        items: "Problem Solving, Teamwork, Adaptability, Time Management, Detail-Oriented"
       }
     ]
   },
@@ -584,19 +595,13 @@ window.PORTFOLIO_DATA = {
       emptyReposTitle: "No Repositories Match This Filter",
       emptyReposBody: "Choose another programming language or reset your search keyword.",
       cvTitle: "CV",
-      cvSubtitle: "Summary of skills, technical focus, and shipped software projects by Hugo Putra Pratama.",
+      cvSubtitle: "ATS-friendly resume ready to print or save as PDF in English or Indonesian.",
       printCv: "Print / Save PDF",
-      cvGeneralTitle: "General Information",
+      cvSummaryTitle: "Summary",
+      cvExperienceTitle: "Project Experience",
+      cvSkillsTitle: "Skills",
       cvEducationTitle: "Education",
-      cvSkillsTitle: "Technical Skills",
-      cvProjectsTitle: "Key Shipped Projects",
-      cvLabelName: "Full Name",
-      cvLabelSchool: "School",
-      cvLabelMajor: "Major",
-      cvLabelGithub: "GitHub",
-      cvLabelWebsite: "Website",
-      cvLabelFocus: "Focus Areas",
-      cvFocusVal: "Full-Stack Web Development (Laravel, PHP, JS), Responsive UI/UX, Interactive Web Apps",
+      cvBirthLabel: "Born",
       modalFeatures: "Key Highlights",
       modalClose: "Close",
       modalOpenRepo: "Open GitHub Repository",
@@ -656,19 +661,13 @@ window.PORTFOLIO_DATA = {
       emptyReposTitle: "Tidak Ada Repositori yang Cocok",
       emptyReposBody: "Pilih bahasa pemrograman lain atau kosongkan kata kunci pencarian.",
       cvTitle: "CV",
-      cvSubtitle: "Ringkasan keahlian, fokus teknis, dan daftar project yang dibangun oleh Hugo Putra Pratama.",
+      cvSubtitle: "Format CV ramah ATS yang siap dicetak atau disimpan sebagai PDF dalam Bahasa Indonesia maupun Inggris.",
       printCv: "Cetak / Simpan PDF",
-      cvGeneralTitle: "Informasi Umum",
+      cvSummaryTitle: "Ringkasan",
+      cvExperienceTitle: "Pengalaman Proyek",
+      cvSkillsTitle: "Kemampuan",
       cvEducationTitle: "Pendidikan",
-      cvSkillsTitle: "Keahlian Teknis",
-      cvProjectsTitle: "Project Utama",
-      cvLabelName: "Nama Lengkap",
-      cvLabelSchool: "Sekolah",
-      cvLabelMajor: "Jurusan",
-      cvLabelGithub: "GitHub",
-      cvLabelWebsite: "Situs Web",
-      cvLabelFocus: "Bidang Fokus",
-      cvFocusVal: "Pengembangan Web Full-Stack (Laravel, PHP, JS), UI/UX Responsif, Aplikasi Web Interaktif",
+      cvBirthLabel: "Lahir",
       modalFeatures: "Fitur Utama",
       modalClose: "Tutup",
       modalOpenRepo: "Buka Repositori GitHub",

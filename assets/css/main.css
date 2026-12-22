@@ -1237,7 +1237,7 @@ img {
 }
 
 /* ==========================================================================
-   CV Page (al-folio structured cards & tables)
+   CV Page (ATS-Friendly Glints-Style Sheet + Print PDF Optimization)
    ========================================================================== */
 .cv-header-row {
   display: flex;
@@ -1245,121 +1245,189 @@ img {
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
-.cv-section {
-  margin-bottom: 32px;
+.cv-sheet {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background-color: var(--bg-elevated);
-  padding: 24px;
+  padding: 40px 44px;
+  box-shadow: var(--shadow-card);
 }
 
-.cv-section h2 {
-  margin: 0 0 18px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--text);
+.cv-doc-header {
+  text-align: center;
+  margin-bottom: 26px;
 }
 
-.cv-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.cv-table tr {
-  border-bottom: 1px solid var(--border);
-}
-
-.cv-table tr:last-child {
-  border-bottom: none;
-}
-
-.cv-table th,
-.cv-table td {
-  padding: 10px 0;
-  text-align: left;
-  vertical-align: top;
-  font-size: 0.93rem;
-}
-
-.cv-table th {
-  width: 180px;
-  padding-right: 20px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.cv-timeline-item {
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 20px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.cv-timeline-item:first-of-type {
-  padding-top: 0;
-}
-
-.cv-timeline-item:last-of-type {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.cv-date-pill {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.cv-item-title {
+.cv-doc-name {
   margin: 0 0 4px;
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--text);
 }
 
-.cv-item-sub {
-  margin: 0 0 6px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-muted);
+.cv-doc-role {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.cv-item-desc {
+.cv-doc-contact {
   margin: 0;
-  font-size: 0.91rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.cv-doc-contact a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.cv-doc-contact a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.cv-block {
+  margin-top: 24px;
+}
+
+.cv-block:first-of-type {
+  margin-top: 0;
+}
+
+.cv-block-title {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--border-strong);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.cv-summary-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text);
+  text-align: left;
+}
+
+.cv-exp-item {
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+.cv-exp-item:last-child {
+  margin-bottom: 0;
+}
+
+.cv-exp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.cv-exp-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cv-exp-date {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.cv-exp-sub {
+  margin: 2px 0 8px;
+  font-size: 0.88rem;
   color: var(--text-secondary);
 }
 
-@media (max-width: 600px) {
-  .cv-section {
-    padding: 18px;
+.cv-exp-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.91rem;
+  line-height: 1.58;
+  color: var(--text);
+}
+
+.cv-exp-bullets li {
+  margin-bottom: 3px;
+}
+
+.cv-exp-bullets li:last-child {
+  margin-bottom: 0;
+}
+
+.cv-skill-group {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+
+.cv-skill-group:last-child {
+  margin-bottom: 0;
+}
+
+.cv-skill-label {
+  margin: 0 0 2px;
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cv-skill-items {
+  margin: 0;
+  font-size: 0.91rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.cv-edu-item {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+
+.cv-edu-item:last-child {
+  margin-bottom: 0;
+}
+
+.cv-edu-school {
+  margin: 0 0 2px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cv-edu-detail {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .cv-sheet {
+    padding: 24px 18px;
   }
 
-  .cv-table tr {
-    display: flex;
-    flex-direction: column;
-    padding: 10px 0;
-    gap: 2px;
-  }
-
-  .cv-table th,
-  .cv-table td {
-    padding: 0;
-    width: auto;
-  }
-
-  .cv-timeline-item {
-    grid-template-columns: 1fr;
-    gap: 6px;
+  .cv-doc-name {
+    font-size: 1.45rem;
   }
 }
 
@@ -1689,29 +1757,74 @@ img {
   }
 }
 
-/* Print Styles for CV */
+/* Print Styles for ATS-Ready A4 CV PDF */
+@page {
+  size: A4;
+  margin: 14mm 15mm;
+}
+
 @media print {
   .site-header,
   .scroll-progress,
   .site-footer,
   .no-print,
+  .cv-header-row,
   .modal-backdrop {
     display: none !important;
   }
 
+  html,
   body {
     background: #ffffff !important;
     color: #111111 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
   }
 
   .main-content {
-    max-width: 100%;
-    padding: 0;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
-  .cv-section {
-    border: 1px solid #d4d4d4;
-    break-inside: avoid;
+  .cv-sheet {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .cv-doc-name,
+  .cv-doc-role,
+  .cv-block-title,
+  .cv-summary-text,
+  .cv-exp-title,
+  .cv-exp-bullets,
+  .cv-skill-label,
+  .cv-edu-school {
+    color: #111111 !important;
+  }
+
+  .cv-doc-contact,
+  .cv-doc-contact a,
+  .cv-exp-date,
+  .cv-exp-sub,
+  .cv-skill-items,
+  .cv-edu-detail {
+    color: #333333 !important;
+  }
+
+  .cv-block-title {
+    border-bottom-color: #cccccc !important;
+  }
+
+  .cv-block {
+    margin-top: 16px !important;
+  }
+
+  .cv-exp-item {
+    margin-bottom: 12px !important;
   }
 
   a {

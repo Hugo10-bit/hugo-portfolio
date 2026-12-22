@@ -24,37 +24,15 @@
   <header class="site-header" id="siteHeader"></header>
 
   <main id="mainContent" class="main-content">
-    <div class="cv-header-row">
+    <div class="cv-header-row no-print">
       <header class="page-header" style="margin-bottom:0;">
         <h1 class="page-title" id="cvTitle">CV</h1>
-        <p class="page-subtitle" id="cvSubtitle">Summary of skills, technical focus, and shipped software projects by Hugo Putra Pratama.</p>
+        <p class="page-subtitle" id="cvSubtitle">ATS-friendly resume ready to print or save as PDF in English or Indonesian.</p>
       </header>
-      <button type="button" class="btn btn-primary no-print" id="printCvBtn">Print / Save PDF</button>
+      <button type="button" class="btn btn-primary" id="printCvBtn">Print / Save PDF</button>
     </div>
 
-    <section class="cv-section" aria-labelledby="cvGeneralHeading">
-      <h2 id="cvGeneralHeading">General Information</h2>
-      <table class="cv-table">
-        <tbody id="cvGeneralTable"></tbody>
-      </table>
-    </section>
-
-    <section class="cv-section" aria-labelledby="cvEducationHeading">
-      <h2 id="cvEducationHeading">Education</h2>
-      <div id="cvEducationList"></div>
-    </section>
-
-    <section class="cv-section" aria-labelledby="cvSkillsHeading">
-      <h2 id="cvSkillsHeading">Technical Skills</h2>
-      <table class="cv-table">
-        <tbody id="cvSkillsTable"></tbody>
-      </table>
-    </section>
-
-    <section class="cv-section" aria-labelledby="cvProjectsHeading">
-      <h2 id="cvProjectsHeading">Key Shipped Projects</h2>
-      <div id="cvProjectsList"></div>
-    </section>
+    <article class="cv-sheet" id="cvSheet" aria-label="Curriculum Vitae Document"></article>
   </main>
 
   <footer class="site-footer" id="siteFooter"></footer>

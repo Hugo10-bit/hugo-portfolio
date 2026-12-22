@@ -889,7 +889,14 @@
     }
   }
 
-  /* 4. CV PAGE */
+  /* 4. CV PAGE (ATS Glints-style Sheet) */
+  function formatPeriod(startIso, endIso) {
+    const start = formatDate(startIso);
+    const end = formatDate(endIso);
+    if (!start || start === end) return "(" + end + ")";
+    return "(" + start + " - " + end + ")";
+  }
+
   function renderCvPage() {
     const titleEl = document.getElementById("cvTitle");
     const subEl = document.getElementById("cvSubtitle");
@@ -898,58 +905,76 @@
     if (subEl) subEl.textContent = t("cvSubtitle");
     if (printBtn) printBtn.innerHTML = ICONS.printer + "<span>" + escapeHtml(t("printCv")) + "</span>";
 
-    const genHeading = document.getElementById("cvGeneralHeading");
-    const genTable = document.getElementById("cvGeneralTable");
-    if (genHeading) genHeading.textContent = t("cvGeneralTitle");
-    if (genTable) {
-      genTable.innerHTML =
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelName")) + "</th><td>" + escapeHtml(DATA.profile.fullName) + "</td></tr>" +
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelSchool")) + "</th><td>" + escapeHtml(DATA.profile.school) + "</td></tr>" +
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelMajor")) + "</th><td>" + escapeHtml(DATA.profile.major) + "</td></tr>" +
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelFocus")) + "</th><td>" + escapeHtml(t("cvFocusVal")) + "</td></tr>" +
-        "<tr><th scope=\"row\">" + escapeHtml(t("cvLabelGithub")) + "</th><td><a href=\"" + escapeHtml(DATA.profile.githubUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">github.com/" + escapeHtml(DATA.profile.handle) + "</a></td></tr>";
-    }
+    const sheet = document.getElementById("cvSheet");
+    if (!sheet) return;
 
-    const eduHeading = document.getElementById("cvEducationHeading");
-    const eduList = document.getElementById("cvEducationList");
-    if (eduHeading) eduHeading.textContent = t("cvEducationTitle");
-    if (eduList) {
-      eduList.innerHTML = DATA.cv.education.map((item) =>
-        '<div class="cv-timeline-item">' +
-          '<div class="cv-date-pill">' + escapeHtml(item.stage[state.lang]) + "</div>" +
-          "<div>" +
-            '<h3 class="cv-item-title">' + escapeHtml(item.school) + "</h3>" +
-            '<p class="cv-item-desc">' + escapeHtml(item.detail[state.lang]) + "</p>" +
+    const p = DATA.profile;
+    const keyProjects = DATA.projects.filter((item) => item.category === "work");
+
+    const expHtml = keyProjects.map((proj) => {
+      const cleanDemo = proj.demoUrl ? proj.demoUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
+      const subParts = [proj.stack.join(", ")];
+      if (cleanDemo) subParts.push(cleanDemo);
+      const bullets = (proj.features[state.lang] || proj.features.en || []).slice(0, 3);
+
+      return (
+        '<div class="cv-exp-item">' +
+          '<div class="cv-exp-top">' +
+            '<h3 class="cv-exp-title">' + escapeHtml(proj.name) + "</h3>" +
+            '<span class="cv-exp-date">' + escapeHtml(formatPeriod(proj.createdAt, proj.updatedAt)) + "</span>" +
           "</div>" +
+          '<p class="cv-exp-sub">' + escapeHtml(subParts.join(" | ")) + "</p>" +
+          '<ul class="cv-exp-bullets">' +
+            bullets.map((b) => "<li>" + escapeHtml(b) + "</li>").join("") +
+          "</ul>" +
         "</div>"
-      ).join("");
-    }
+      );
+    }).join("");
 
-    const skillsHeading = document.getElementById("cvSkillsHeading");
-    const skillsTable = document.getElementById("cvSkillsTable");
-    if (skillsHeading) skillsHeading.textContent = t("cvSkillsTitle");
-    if (skillsTable) {
-      skillsTable.innerHTML = DATA.cv.skills.map((row) =>
-        '<tr><th scope="row">' + escapeHtml(row.group[state.lang]) + "</th><td>" + escapeHtml(row.items) + "</td></tr>"
-      ).join("");
-    }
+    const skillsHtml = DATA.cv.skills.map((row) =>
+      '<div class="cv-skill-group">' +
+        '<p class="cv-skill-label">' + escapeHtml(row.group[state.lang]) + "</p>" +
+        '<p class="cv-skill-items">' + escapeHtml(row.items) + "</p>" +
+      "</div>"
+    ).join("");
 
-    const projHeading = document.getElementById("cvProjectsHeading");
-    const projList = document.getElementById("cvProjectsList");
-    if (projHeading) projHeading.textContent = t("cvProjectsTitle");
-    if (projList) {
-      const keyProjects = DATA.projects.filter((p) => p.category === "work" || p.id === "uno-for-my-gf");
-      projList.innerHTML = keyProjects.map((p) =>
-        '<div class="cv-timeline-item">' +
-          '<div class="cv-date-pill">' + escapeHtml(formatDate(p.updatedAt)) + "</div>" +
-          "<div>" +
-            '<h3 class="cv-item-title">' + escapeHtml(p.name) + "</h3>" +
-            '<p class="cv-item-sub">' + escapeHtml(p.stack.join(", ")) + "</p>" +
-            '<p class="cv-item-desc">' + escapeHtml(p.summary[state.lang]) + "</p>" +
-          "</div>" +
-        "</div>"
-      ).join("");
-    }
+    const eduHtml = DATA.cv.education.map((edu) =>
+      '<div class="cv-edu-item">' +
+        '<p class="cv-edu-school">' + escapeHtml(edu.school) + " (" + escapeHtml(edu.years[state.lang]) + ")</p>" +
+        '<p class="cv-edu-detail">' + escapeHtml(edu.detail[state.lang]) + "</p>" +
+      "</div>"
+    ).join("");
+
+    sheet.innerHTML =
+      '<div class="cv-doc-header">' +
+        '<h2 class="cv-doc-name">' + escapeHtml(p.fullName) + "</h2>" +
+        '<p class="cv-doc-role">' + escapeHtml(DATA.cv.headline[state.lang]) + "</p>" +
+        '<p class="cv-doc-contact">' +
+          '<a href="mailto:' + escapeHtml(p.email) + '">' + escapeHtml(p.email) + "</a> | " +
+          '<a href="tel:' + escapeHtml(p.phoneRaw) + '">' + escapeHtml(p.phone) + "</a> | " +
+          escapeHtml(t("cvBirthLabel")) + ": " + escapeHtml(p.birthDate[state.lang]) +
+        "</p>" +
+        '<p class="cv-doc-contact">' +
+          '<a href="' + escapeHtml(p.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/' + escapeHtml(p.handle) + "</a> | " +
+          '<a href="' + escapeHtml(p.websiteUrl) + '" target="_blank" rel="noopener noreferrer">hugoporto.vercel.app</a>' +
+        "</p>" +
+      "</div>" +
+      '<section class="cv-block" aria-labelledby="cvSummaryHeading">' +
+        '<h2 class="cv-block-title" id="cvSummaryHeading">' + escapeHtml(t("cvSummaryTitle")) + "</h2>" +
+        '<p class="cv-summary-text">' + escapeHtml(DATA.cv.summary[state.lang]) + "</p>" +
+      "</section>" +
+      '<section class="cv-block" aria-labelledby="cvExpHeading">' +
+        '<h2 class="cv-block-title" id="cvExpHeading">' + escapeHtml(t("cvExperienceTitle")) + "</h2>" +
+        expHtml +
+      "</section>" +
+      '<section class="cv-block" aria-labelledby="cvSkillsHeading">' +
+        '<h2 class="cv-block-title" id="cvSkillsHeading">' + escapeHtml(t("cvSkillsTitle")) + "</h2>" +
+        skillsHtml +
+      "</section>" +
+      '<section class="cv-block" aria-labelledby="cvEduHeading">' +
+        '<h2 class="cv-block-title" id="cvEduHeading">' + escapeHtml(t("cvEducationTitle")) + "</h2>" +
+        eduHtml +
+      "</section>";
   }
 
   function initCvControls() {
