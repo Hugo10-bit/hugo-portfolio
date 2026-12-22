@@ -248,7 +248,7 @@ window.PORTFOLIO_DATA = {
       createdAt: "2026-10-21",
       updatedAt: "2026-11-22",
       repoUrl: "https://github.com/Hugo10-bit/arraudhah-project",
-      demoUrl: "",
+      demoUrl: "https://ycaarraudhah.my.id/",
       summary: {
         en: "School database and Munaqasyah assessment web application developed for TPQ and RTQ Yayasan Cahaya Amanah Ar-Raudhah.",
         id: "Aplikasi database sekolah dan penilaian Munaqasyah TPQ serta RTQ untuk Yayasan Cahaya Amanah Ar-Raudhah."
@@ -611,8 +611,21 @@ window.PORTFOLIO_DATA = {
       searchNoResults: "No matching pages or projects found for that query.",
       searchHintNav: "Use Up/Down and Enter to Open",
       searchHintEsc: "ESC to Close",
-      footerPrefix: "Inspired by",
-      footerHosted: "Built with Static HTML, CSS, and JavaScript."
+      chatButton: "Ask AI",
+      chatTitle: "AI Assistant",
+      chatSubtitle: "Ask anything or about Hugo",
+      chatWelcome: "Hi! I can help answer any question (coding, school topics, writing, general knowledge) or tell you about Hugo's projects and CV.",
+      chatPlaceholder: "Ask anything...",
+      chatSend: "Send",
+      chatClear: "Clear Chat",
+      chatClose: "Close Chat",
+      chatThinking: "Thinking...",
+      chatRetry: "Retry",
+      chatPrompts: [
+        "Tell me about Hugo's projects",
+        "Explain MVC in Laravel simply",
+        "Help me write a MySQL query"
+      ]
     },
     id: {
       skipToContent: "Lompat ke Konten Utama",
@@ -678,8 +691,21 @@ window.PORTFOLIO_DATA = {
       searchNoResults: "Tidak ditemukan halaman atau project untuk kata kunci tersebut.",
       searchHintNav: "Gunakan Atas/Bawah dan Enter",
       searchHintEsc: "ESC untuk Tutup",
-      footerPrefix: "Terinspirasi dari",
-      footerHosted: "Dibangun dengan HTML, CSS, dan JavaScript Statis."
+      chatButton: "Tanya AI",
+      chatTitle: "Asisten AI",
+      chatSubtitle: "Tanya apa saja atau tentang Hugo",
+      chatWelcome: "Halo! Saya bisa bantu jawab pertanyaan apa saja (coding, pelajaran sekolah, penulisan, pengetahuan umum) atau informasi tentang project dan CV Hugo.",
+      chatPlaceholder: "Tanya apa saja...",
+      chatSend: "Kirim",
+      chatClear: "Hapus Chat",
+      chatClose: "Tutup Chat",
+      chatThinking: "Sedang mengetik...",
+      chatRetry: "Coba Lagi",
+      chatPrompts: [
+        "Ceritakan project yang dibuat Hugo",
+        "Jelaskan konsep MVC di Laravel",
+        "Bantu buatkan query MySQL"
+      ]
     }
   }
 };

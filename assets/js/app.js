@@ -51,7 +51,9 @@
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
     code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
-    fileText: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+    fileText: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
   };
 
   function t(key) {
@@ -104,12 +106,242 @@
   /* ==========================================================================
      Language Management
      ========================================================================== */
+  const CHAT_KEY = "hugo-portfolio-chat-history";
+  const chatState = {
+    open: false,
+    loading: false,
+    error: "",
+    lastPrompt: "",
+    messages: loadChatHistory()
+  };
+
+  function loadChatHistory() {
+    try {
+      const raw = sessionStorage.getItem(CHAT_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.slice(-20) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveChatHistory() {
+    try {
+      sessionStorage.setItem(CHAT_KEY, JSON.stringify(chatState.messages.slice(-20)));
+    } catch (e) {}
+  }
+
+  function renderChatMarkdown(text) {
+    const safe = escapeHtml(text || "");
+    const parts = safe.split(/```(?:[a-zA-Z0-9_-]+)?\n?([\s\S]*?)```/g);
+    let html = "";
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) {
+        html += "<pre><code>" + parts[i].trim() + "</code></pre>";
+      } else {
+        const blocks = parts[i].trim().split(/\n{2,}/);
+        blocks.forEach((block) => {
+          if (!block.trim()) return;
+          const lines = block.split("\n");
+          const isList = lines.every((l) => /^\s*[-*]\s+/.test(l));
+          const formatInline = (s) => s
+            .replace(/`([^`]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+            .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+          if (isList) {
+            html += "<ul>" + lines.map((l) => "<li>" + formatInline(l.replace(/^\s*[-*]\s+/, "")) + "</li>").join("") + "</ul>";
+          } else {
+            html += "<p>" + lines.map(formatInline).join("<br>") + "</p>";
+          }
+        });
+      }
+    }
+    return html || "<p></p>";
+  }
+
+  function renderChatWidget() {
+    let launcher = document.getElementById("chatLauncherBtn");
+    if (!launcher) {
+      launcher = document.createElement("button");
+      launcher.type = "button";
+      launcher.id = "chatLauncherBtn";
+      launcher.className = "chat-launcher";
+      launcher.setAttribute("aria-controls", "chatPanel");
+      document.body.appendChild(launcher);
+      launcher.addEventListener("click", () => {
+        chatState.open = !chatState.open;
+        renderChatWidget();
+        if (chatState.open) {
+          const ta = document.getElementById("chatTextarea");
+          if (ta) ta.focus();
+        }
+      });
+    }
+    launcher.setAttribute("aria-expanded", chatState.open ? "true" : "false");
+    launcher.innerHTML = ICONS.chat + "<span>" + escapeHtml(t("chatButton")) + "</span>";
+
+    let panel = document.getElementById("chatPanel");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "chatPanel";
+      panel.className = "chat-panel";
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "false");
+      panel.setAttribute("aria-labelledby", "chatPanelTitle");
+      document.body.appendChild(panel);
+    }
+
+    panel.hidden = !chatState.open;
+    if (!chatState.open) return;
+
+    const prompts = (DATA.ui[state.lang] && DATA.ui[state.lang].chatPrompts) || DATA.ui.en.chatPrompts;
+    let bodyHtml = '<div class="chat-msg chat-msg-assistant"><p>' + escapeHtml(t("chatWelcome")) + "</p></div>";
+
+    if (!chatState.messages.length && !chatState.loading) {
+      bodyHtml +=
+        '<div class="chat-prompts">' +
+          prompts.map((pr, idx) =>
+            '<button type="button" class="chat-prompt-chip" data-chat-prompt="' + idx + '">' + escapeHtml(pr) + "</button>"
+          ).join("") +
+        "</div>";
+    }
+
+    chatState.messages.forEach((m) => {
+      if (m.role === "user") {
+        bodyHtml += '<div class="chat-msg chat-msg-user">' + escapeHtml(m.content).replace(/\n/g, "<br>") + "</div>";
+      } else {
+        bodyHtml += '<div class="chat-msg chat-msg-assistant">' + renderChatMarkdown(m.content) + "</div>";
+      }
+    });
+
+    if (chatState.loading) {
+      bodyHtml += '<div class="chat-msg chat-msg-assistant" aria-live="polite"><p>' + escapeHtml(t("chatThinking")) + "</p></div>";
+    }
+
+    if (chatState.error) {
+      bodyHtml +=
+        '<div class="chat-msg-error" role="alert">' +
+          "<p>" + escapeHtml(chatState.error) + "</p>" +
+          (chatState.lastPrompt ? '<button type="button" class="btn btn-compact" id="chatRetryBtn">' + escapeHtml(t("chatRetry")) + "</button>" : "") +
+        "</div>";
+    }
+
+    const prevInput = document.getElementById("chatTextarea") ? document.getElementById("chatTextarea").value : "";
+
+    panel.innerHTML =
+      '<div class="chat-panel-header">' +
+        '<div class="chat-panel-titles">' +
+          '<h2 id="chatPanelTitle">' + escapeHtml(t("chatTitle")) + "</h2>" +
+          "<p>" + escapeHtml(t("chatSubtitle")) + "</p>" +
+        "</div>" +
+        '<div class="chat-header-actions">' +
+          '<button type="button" class="icon-btn" id="chatClearBtn" aria-label="' + escapeHtml(t("chatClear")) + '" title="' + escapeHtml(t("chatClear")) + '">' + ICONS.trash + "</button>" +
+          '<button type="button" class="icon-btn" id="chatCloseBtn" aria-label="' + escapeHtml(t("chatClose")) + '" title="' + escapeHtml(t("chatClose")) + '">' + ICONS.close + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<div class="chat-messages" id="chatMessages" aria-live="polite">' + bodyHtml + "</div>" +
+      '<form class="chat-form" id="chatForm">' +
+        '<label for="chatTextarea" class="sr-only">' + escapeHtml(t("chatPlaceholder")) + "</label>" +
+        '<textarea id="chatTextarea" class="chat-textarea" rows="1" placeholder="' + escapeHtml(t("chatPlaceholder")) + '"' + (chatState.loading ? " disabled" : "") + "></textarea>" +
+        '<button type="submit" class="btn btn-primary chat-send-btn" id="chatSendBtn"' + (chatState.loading ? " disabled" : "") + ">" + escapeHtml(t("chatSend")) + "</button>" +
+      "</form>";
+
+    const textarea = document.getElementById("chatTextarea");
+    if (textarea) textarea.value = prevInput;
+
+    const msgBox = document.getElementById("chatMessages");
+    if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+
+    document.getElementById("chatCloseBtn").addEventListener("click", () => {
+      chatState.open = false;
+      renderChatWidget();
+      launcher.focus();
+    });
+
+    document.getElementById("chatClearBtn").addEventListener("click", () => {
+      chatState.messages = [];
+      chatState.error = "";
+      chatState.lastPrompt = "";
+      saveChatHistory();
+      renderChatWidget();
+      const ta = document.getElementById("chatTextarea");
+      if (ta) ta.focus();
+    });
+
+    const retryBtn = document.getElementById("chatRetryBtn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        if (chatState.lastPrompt) {
+          sendChatMessage(chatState.lastPrompt, true);
+        }
+      });
+    }
+
+    panel.querySelectorAll("[data-chat-prompt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-chat-prompt"), 10);
+        if (prompts[idx]) sendChatMessage(prompts[idx], false);
+      });
+    });
+
+    const form = document.getElementById("chatForm");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = textarea.value.trim();
+      if (!text || chatState.loading) return;
+      textarea.value = "";
+      sendChatMessage(text, false);
+    });
+
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+
+  async function sendChatMessage(text, isRetry) {
+    chatState.error = "";
+    chatState.lastPrompt = text;
+    if (!isRetry) {
+      chatState.messages.push({ role: "user", content: text });
+      saveChatHistory();
+    }
+    chatState.loading = true;
+    renderChatWidget();
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: chatState.messages.slice(-12) })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Request failed with HTTP " + res.status);
+      }
+      chatState.messages.push({ role: "assistant", content: data.reply });
+      chatState.lastPrompt = "";
+      saveChatHistory();
+    } catch (err) {
+      chatState.error = err.message || "Failed to reach AI service.";
+    } finally {
+      chatState.loading = false;
+      renderChatWidget();
+      const ta = document.getElementById("chatTextarea");
+      if (ta && chatState.open) ta.focus();
+    }
+  }
+
   function applyLanguage(lang) {
     state.lang = lang === "id" ? "id" : "en";
     localStorage.setItem(LANG_KEY, state.lang);
     document.documentElement.setAttribute("lang", state.lang);
     renderShell();
     renderCurrentPage();
+    renderChatWidget();
   }
 
   /* ==========================================================================
@@ -403,6 +635,14 @@
         if ((pm && !pm.hidden) || (sm && !sm.hidden)) {
           e.preventDefault();
           closeModals();
+          return;
+        }
+        if (chatState.open) {
+          e.preventDefault();
+          chatState.open = false;
+          renderChatWidget();
+          const btn = document.getElementById("chatLauncherBtn");
+          if (btn) btn.focus();
           return;
         }
         const navList = document.getElementById("navLinksList");
@@ -1016,5 +1256,6 @@
     initReposControls();
     initCvControls();
     renderCurrentPage();
+    renderChatWidget();
   });
 })();
