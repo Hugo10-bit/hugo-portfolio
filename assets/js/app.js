@@ -178,7 +178,6 @@
       footer.innerHTML =
         '<div class="footer-inner">' +
           "<span>&copy; 2026 " + escapeHtml(DATA.profile.fullName) + " (" + escapeHtml(DATA.profile.handle) + ").</span>" +
-          "<span>" + escapeHtml(t("footerPrefix")) + ' <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="noopener noreferrer">al-folio</a>. ' + escapeHtml(t("footerHosted")) + "</span>" +
         "</div>";
     }
   }

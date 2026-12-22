@@ -81,13 +81,13 @@ window.PORTFOLIO_DATA = {
     },
     {
       date: "Sep 2026",
-      en: "Published Toon Burger online ordering app, UNO for My GF PWA card game, and personal consulting profile.",
-      id: "Mempublikasikan aplikasi pemesanan Toon Burger, game kartu PWA UNO for My GF, dan halaman company profile.",
+      en: "Published Toon Burger online ordering app and UNO for My GF PWA card game.",
+      id: "Mempublikasikan aplikasi pemesanan Toon Burger dan game kartu PWA UNO for My GF.",
       projectId: "kelompok5_toonburger"
     }
   ],
 
-  /* 14 original public repositories split into Work (8) and Fun (6) */
+  /* 12 original public repositories split into Work (6) and Fun (6) */
   projects: [
     {
       id: "LumooCoffe",
@@ -288,71 +288,6 @@ window.PORTFOLIO_DATA = {
           "Manajemen menu dan produk untuk tiket wisata, bibit tanaman, hasil kebun organik, dan minuman segar.",
           "Manajemen koleksi satwa konservasi dan edukasi lengkap dengan jenis, asal, habitat, serta status kesehatan.",
           "Operasi CRUD lengkap dengan validasi form, notifikasi interaktif, dan migrasi/seeder MySQL."
-        ]
-      }
-    },
-    {
-      id: "Company-s-Profile",
-      name: "Technology & Network Profile",
-      repoName: "Company-s-Profile",
-      category: "work",
-      selected: false,
-      abbr: "HTML / CSS",
-      primaryLanguage: "HTML",
-      stack: ["HTML", "CSS", "JavaScript", "GitHub Pages"],
-      stars: 0,
-      forks: 0,
-      createdAt: "2026-09-07",
-      updatedAt: "2026-09-07",
-      repoUrl: "https://github.com/Hugo10-bit/Company-s-Profile",
-      demoUrl: "https://hugo10-bit.github.io/Company-s-Profile/",
-      previewImage: "assets/img/previews/company-profile.png",
-      summary: {
-        en: "Single-page company and personal technology consulting profile website deployed on GitHub Pages with custom modal contact flow.",
-        id: "Website profil konsultasi teknologi dan jaringan satu halaman yang tayang di GitHub Pages dengan modal kontak interaktif."
-      },
-      features: {
-        en: [
-          "Clean editorial landing page for technology and networking services.",
-          "Responsive grid layout with interactive contact modal and Escape key support.",
-          "Zero-dependency static build hosted directly on GitHub Pages."
-        ],
-        id: [
-          "Halaman profil layanan konsultasi teknologi dan jaringan yang ringkas.",
-          "Tata letak grid responsif dilengkapi modal kontak interaktif yang mendukung tombol Escape.",
-          "Situs statis tanpa dependensi berat yang di-hosting langsung di GitHub Pages."
-        ]
-      }
-    },
-    {
-      id: "Project-Blok-6",
-      name: "Project Blok 6 (Cafe Web App)",
-      repoName: "Project-Blok-6",
-      category: "work",
-      selected: false,
-      abbr: "PHP",
-      primaryLanguage: "PHP",
-      stack: ["PHP", "MySQL", "CSS", "HTML"],
-      stars: 0,
-      forks: 0,
-      createdAt: "2026-05-11",
-      updatedAt: "2026-05-11",
-      repoUrl: "https://github.com/Hugo10-bit/Project-Blok-6",
-      demoUrl: "",
-      summary: {
-        en: "Native PHP and MySQL cafe web application built as a school block project, establishing the storefront, authentication, and admin structure that later evolved into Lumoo Coffee.",
-        id: "Aplikasi web kafe berbasis PHP native dan MySQL sebagai tugas proyek blok sekolah, menjadi fondasi katalog menu, autentikasi, dan panel admin yang kemudian berkembang menjadi Lumoo Coffee."
-      },
-      features: {
-        en: [
-          "Multi-page native PHP storefront (Home, About Us, Menu, Location, Contact).",
-          "User login, registration, and logout flows with MySQL persistence.",
-          "Dedicated admin folder for managing store content."
-        ],
-        id: [
-          "Halaman storefront PHP native lengkap (Home, About Us, Our Menu, Location, Contact).",
-          "Alur login, registrasi, dan logout pengguna dengan penyimpanan MySQL.",
-          "Folder admin tersendiri untuk mengelola konten dan produk."
         ]
       }
     },
@@ -611,7 +546,7 @@ window.PORTFOLIO_DATA = {
       toggleTheme: "Toggle Color Theme",
       toggleLang: "Switch Language to Indonesian",
       openMenu: "Toggle Navigation Menu",
-      viewAllProjects: "View All 14 Projects",
+      viewAllProjects: "View All 12 Projects",
       browseProjectsBtn: "Browse Projects",
       viewCvBtn: "View CV",
       newsTitle: "News",
@@ -620,9 +555,9 @@ window.PORTFOLIO_DATA = {
       demoBtn: "Live Site",
       detailsBtn: "Details",
       projectsTitle: "Projects",
-      projectsSubtitle: "All 14 original repositories from GitHub, grouped into web applications (Work) and interactive creative experiments (Fun).",
+      projectsSubtitle: "Selected original repositories from GitHub, grouped into web applications (Work) and interactive creative experiments (Fun).",
       filterAll: "All",
-      filterWork: "Work (8)",
+      filterWork: "Work (6)",
       filterFun: "Fun (6)",
       searchPlaceholder: "Filter by name or stack...",
       workCategory: "Work",
@@ -683,7 +618,7 @@ window.PORTFOLIO_DATA = {
       toggleTheme: "Ganti Tema Warna",
       toggleLang: "Ganti Bahasa ke Inggris",
       openMenu: "Buka Menu Navigasi",
-      viewAllProjects: "Lihat Semua 14 Project",
+      viewAllProjects: "Lihat Semua 12 Project",
       browseProjectsBtn: "Lihat Project",
       viewCvBtn: "Lihat CV",
       newsTitle: "Pembaruan",
@@ -692,9 +627,9 @@ window.PORTFOLIO_DATA = {
       demoBtn: "Website",
       detailsBtn: "Detail",
       projectsTitle: "Project",
-      projectsSubtitle: "Seluruh 14 repositori original dari GitHub, dikelompokkan menjadi aplikasi web (Work) dan eksperimen kreatif interaktif (Fun).",
+      projectsSubtitle: "Koleksi repositori original dari GitHub, dikelompokkan menjadi aplikasi web (Work) dan eksperimen kreatif interaktif (Fun).",
       filterAll: "Semua",
-      filterWork: "Work (8)",
+      filterWork: "Work (6)",
       filterFun: "Fun (6)",
       searchPlaceholder: "Cari nama atau teknologi...",
       workCategory: "Work",
