@@ -30,16 +30,16 @@
     </header>
 
     <section class="filter-toolbar" aria-label="Project filters">
-      <div class="filter-group" role="group" aria-label="Category filter">
+      <div class="filter-group filter-group-cats" role="group" aria-label="Category filter">
         <button type="button" class="filter-btn" id="filterCatAll" aria-pressed="true">All (12)</button>
         <button type="button" class="filter-btn" id="filterCatWork" aria-pressed="false">Work (6)</button>
         <button type="button" class="filter-btn" id="filterCatFun" aria-pressed="false">Fun (6)</button>
       </div>
 
-      <div class="filter-group" style="flex:1;justify-content:flex-end;">
+      <div class="filter-controls-right">
         <label for="projectLangSelect" class="sr-only">Filter by primary language</label>
-        <select id="projectLangSelect" class="filter-select" style="max-width:170px;">
-          <option value="all">All languages</option>
+        <select id="projectLangSelect" class="filter-select filter-select-lang">
+          <option value="all">All Languages</option>
         </select>
 
         <div class="filter-search-wrap">

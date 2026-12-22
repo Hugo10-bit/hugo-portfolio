@@ -47,7 +47,11 @@
     globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
-    printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
+    printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    fileText: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
   };
 
   function t(key) {
@@ -115,15 +119,15 @@
     const skipEl = document.querySelector(".skip-link");
     if (skipEl) skipEl.textContent = t("skipToContent");
 
+    const navItems = [
+      { id: "about", href: "index.html", label: t("navAbout"), shortLabel: t("navAbout"), icon: ICONS.user },
+      { id: "projects", href: "projects.html", label: t("navProjects"), shortLabel: t("navProjects"), icon: ICONS.folder },
+      { id: "repositories", href: "repositories.html", label: t("navRepos"), shortLabel: t("navReposShort"), icon: ICONS.code },
+      { id: "cv", href: "cv.html", label: t("navCv"), shortLabel: t("navCv"), icon: ICONS.fileText }
+    ];
+
     const header = document.getElementById("siteHeader");
     if (header) {
-      const navItems = [
-        { id: "about", href: "index.html", label: t("navAbout") },
-        { id: "projects", href: "projects.html", label: t("navProjects") },
-        { id: "repositories", href: "repositories.html", label: t("navRepos") },
-        { id: "cv", href: "cv.html", label: t("navCv") }
-      ];
-
       header.innerHTML =
         '<div class="nav-container">' +
           '<a href="index.html" class="site-brand"><strong>' + escapeHtml(DATA.profile.firstName) + "</strong> " + escapeHtml(DATA.profile.restName) + "</a>" +
@@ -145,9 +149,6 @@
               '<button type="button" class="icon-btn" id="themeToggleBtn" aria-pressed="' + (state.theme === "dark" ? "true" : "false") + '" aria-label="' + escapeHtml(t("toggleTheme")) + '" title="' + escapeHtml(t("toggleTheme")) + '">' +
                 (state.theme === "dark" ? ICONS.sun : ICONS.moon) +
               "</button>" +
-              '<button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="navLinksList" aria-label="' + escapeHtml(t("openMenu")) + '">' +
-                ICONS.menu +
-              "</button>" +
             "</div>" +
           "</div>" +
         "</div>";
@@ -163,15 +164,22 @@
       document.getElementById("openSearchBtn").addEventListener("click", (e) => {
         openSearchModal(e.currentTarget);
       });
-
-      const menuBtn = document.getElementById("menuToggleBtn");
-      const navList = document.getElementById("navLinksList");
-      menuBtn.addEventListener("click", () => {
-        const isOpen = navList.classList.toggle("is-open");
-        menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-        menuBtn.innerHTML = isOpen ? ICONS.close : ICONS.menu;
-      });
     }
+
+    let mobileNav = document.getElementById("mobileBottomNav");
+    if (!mobileNav) {
+      mobileNav = document.createElement("nav");
+      mobileNav.id = "mobileBottomNav";
+      mobileNav.className = "mobile-bottom-nav";
+      mobileNav.setAttribute("aria-label", "Mobile navigation");
+      document.body.appendChild(mobileNav);
+    }
+    mobileNav.innerHTML = navItems.map((item) =>
+      '<a class="mobile-nav-link" href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" +
+        item.icon +
+        "<span>" + escapeHtml(item.shortLabel) + "</span>" +
+      "</a>"
+    ).join("");
 
     const footer = document.getElementById("siteFooter");
     if (footer) {
