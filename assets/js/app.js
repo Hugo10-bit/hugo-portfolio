@@ -313,23 +313,27 @@
     renderChatWidget();
 
     try {
-      const res = await fetch("/api/chat", {
+      let res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: chatState.messages.slice(-12) })
       });
+      if (!res.ok && (res.status === 502 || res.status === 503)) {
+        res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: chatState.messages.slice(-12) })
+        });
+      }
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (data.code === "missing_gemini_key" || data.code === "customer_verification_required" || data.code === "ai_not_configured") {
-          throw new Error(t("chatErrNotConfigured"));
-        }
+      if (!res.ok || !data.reply) {
         throw new Error(t("chatErrUnavailable"));
       }
       chatState.messages.push({ role: "assistant", content: data.reply });
       chatState.lastPrompt = "";
       saveChatHistory();
     } catch (err) {
-      chatState.error = err.message || "Failed to reach AI service.";
+      chatState.error = err.message || t("chatErrUnavailable");
     } finally {
       chatState.loading = false;
       renderChatWidget();

@@ -2,7 +2,6 @@
    Vercel Serverless Function: /api/chat
    General-purpose AI assistant for Hugo Putra Pratama's portfolio.
    Primary: Google Gemini API (GEMINI_API_KEY / GOOGLE_API_KEY)
-   Optional Fallbacks: GROQ_API_KEY or Vercel AI Gateway (OIDC / AI_GATEWAY_API_KEY)
    ========================================================================== */
 
 const SYSTEM_PROMPT = `You are a helpful, knowledgeable general-purpose AI assistant embedded in Hugo Putra Pratama's personal portfolio website (https://hugoporto.vercel.app).
@@ -16,8 +15,8 @@ Core behavior:
 Verified profile of Hugo Putra Pratama (use only when asked about Hugo, his projects, or contact details):
 - Full Name: Hugo Putra Pratama (GitHub: Hugo10-bit)
 - Birth Date: January 1, 2010 (01 Januari 2010)
-- School: SMK Telkom Banjarbaru (2025 - Present), Major: Rekayasa Perangkat Lunak (RPL / Software Engineering)
-- Education History: TK Rindam VI Mulawarman (2014 - 2016), SDN 2 LUT (2016 - 2022), SMPN 4 Banjarbaru (2022 - 2025), SMK Telkom Banjarbaru (2025 - Present)
+- School: SMK Telkom Banjarbaru (2025 - Present, https://www.smktelkom-bjb.sch.id/), Major: Rekayasa Perangkat Lunak (RPL / Software Engineering)
+- Education History: TK Rindam VI Mulawarman (2014 - 2016), SDN 2 LUT (2016 - 2022, https://sdn2landasanulintimurbjb.blogspot.com/), SMPN 4 Banjarbaru (2022 - 2025, https://smpn4banjarbaru.sch.id/), SMK Telkom Banjarbaru (2025 - Present)
 - Contact: Email hugoputra10@gmail.com | Phone +62 895-4136-71820 | GitHub https://github.com/Hugo10-bit | Portfolio https://hugoporto.vercel.app
 - Main Work Projects (6):
   1. Lumoo Coffee (https://lumoocoffe.vercel.app/) - Full-stack coffee shop app (PHP, JS, MySQL, Vercel)
@@ -40,7 +39,8 @@ function sanitizeMessages(rawMessages) {
     .filter((m) => m.content.length > 0);
 }
 
-async function callGeminiEndpoint(url, contents) {
+async function callGeminiModel(apiKey, contents, model) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -61,85 +61,48 @@ async function callGeminiEndpoint(url, contents) {
 
   const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
   if (!reply) throw new Error("Empty response from Gemini API");
-  return reply;
+  return { reply, model, provider: "gemini" };
 }
 
-async function callGeminiDirect(apiKey, messages, model) {
-  const contents = messages.map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }]
-  }));
+/* Resilient local knowledge fallback if Gemini has a brief 503 demand spike */
+function buildResilientFallback(lastUserMessage) {
+  const q = (lastUserMessage || "").toLowerCase();
+  const isEnglish = /\b(who|what|where|how|tell|projects|contact|email|school|hello|hi)\b/.test(q) &&
+    !/\b(siapa|apa|dimana|bagaimana|sekolah|halo|hai|kamu|aku|proyek|project hugo|kontak)\b/.test(q);
 
-  const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const aiStudioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const urls = apiKey.startsWith("AQ.") ? [vertexUrl, aiStudioUrl] : [aiStudioUrl, vertexUrl];
-
-  let lastErr;
-  for (const url of urls) {
-    try {
-      const reply = await callGeminiEndpoint(url, contents);
-      return { reply, model, provider: url === vertexUrl ? "vertex-gemini" : "gemini" };
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw lastErr;
-}
-
-async function callGroqDirect(apiKey, messages) {
-  const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-      temperature: 0.7,
-      max_tokens: 1024
-    })
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data?.error?.message || `Groq API returned HTTP ${res.status}`);
-    err.status = res.status;
-    throw err;
+  if (/(siapa|siapanya|who are you|what are you|bot|asisten)/.test(q)) {
+    return isEnglish
+      ? "I am the AI assistant built into Hugo Putra Pratama's portfolio website. I am here to help visitors learn about Hugo, his projects, CV, and answer general questions."
+      : "Saya adalah asisten AI yang terpasang di website portofolio Hugo Putra Pratama. Saya bertugas membantu pengunjung mengenal profil, proyek, CV Hugo, sekaligus menjawab berbagai pertanyaan umum.";
   }
 
-  const reply = data?.choices?.[0]?.message?.content;
-  if (!reply) throw new Error("Empty response from Groq API");
-  return { reply, model, provider: "groq" };
-}
-
-async function callVercelGateway(token, messages, model) {
-  const res = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-      temperature: 0.7,
-      max_tokens: 1024
-    })
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data?.error?.message || `AI Gateway returned HTTP ${res.status}`);
-    err.status = res.status;
-    err.code = data?.error?.code || data?.error?.type || "";
-    throw err;
+  if (/(sekolah|pendidikan|smk|smp|sd|tk|school|education|jurusan|major)/.test(q)) {
+    return isEnglish
+      ? "Hugo Putra Pratama currently studies at SMK Telkom Banjarbaru (2025 - Present) majoring in Rekayasa Perangkat Lunak (Software Engineering). Previously he attended SMPN 4 Banjarbaru (2022 - 2025), SDN 2 LUT (2016 - 2022), and TK Rindam VI Mulawarman (2014 - 2016)."
+      : "Hugo Putra Pratama saat ini bersekolah di SMK Telkom Banjarbaru (2025 - Sekarang) jurusan Rekayasa Perangkat Lunak (RPL). Sebelumnya ia menempuh pendidikan di SMPN 4 Banjarbaru (2022 - 2025), SDN 2 LUT (2016 - 2022), dan TK Rindam VI Mulawarman (2014 - 2016).";
   }
 
-  const reply = data?.choices?.[0]?.message?.content;
-  if (!reply) throw new Error("Empty response from AI Gateway");
-  return { reply, model: data.model || model, provider: "vercel-ai-gateway" };
+  if (/(project|proyek|karya|portfolio|lumo|kucai|burger|uks|raudhah|kebun|uno)/.test(q)) {
+    return isEnglish
+      ? "Hugo has built 12 featured repositories on GitHub (Hugo10-bit), including 6 main web apps: Lumoo Coffee (lumoocoffe.vercel.app), TEAMKUCAI (teamkucai.com), SigapUKS (sigapuks.vercel.app), Toon Burger (toonburger.vercel.app), Ar-Raudhah (ycaarraudhah.my.id), and Kebun Hugo, plus 6 creative interactive projects such as UNO Online PWA and Nebula Hearts 3D."
+      : "Hugo telah membangun 12 project utama di GitHub (Hugo10-bit), terdiri dari 6 aplikasi web utama: Lumoo Coffee (lumoocoffe.vercel.app), TEAMKUCAI (teamkucai.com), SigapUKS (sigapuks.vercel.app), Toon Burger (toonburger.vercel.app), Ar-Raudhah (ycaarraudhah.my.id), dan Kebun Hugo, serta 6 project kreatif seperti UNO Online PWA dan Nebula Hearts 3D.";
+  }
+
+  if (/(kontak|contact|email|hp|wa|whatsapp|nomor|github|hubungi)/.test(q)) {
+    return isEnglish
+      ? "You can reach Hugo Putra Pratama via email at hugoputra10@gmail.com, phone/WhatsApp at +62 895-4136-71820, or on GitHub at https://github.com/Hugo10-bit."
+      : "Kamu bisa menghubungi Hugo Putra Pratama melalui email hugoputra10@gmail.com, nomor HP/WhatsApp +62 895-4136-71820, atau lewat GitHub di https://github.com/Hugo10-bit.";
+  }
+
+  if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|p|tes|test)[\s!?.]*$/i.test(q)) {
+    return isEnglish
+      ? "Hi! Welcome to Hugo Putra Pratama's portfolio. Ask me anything about Hugo's projects, education, CV, or any general question."
+      : "Halo! Selamat datang di portofolio Hugo Putra Pratama. Silakan tanya apa saja tentang profil, project, CV Hugo, atau pertanyaan umum lainnya.";
+  }
+
+  return isEnglish
+    ? "The AI model is experiencing a brief surge in traffic right now. Please send your question again in a few seconds, and I will answer right away."
+    : "Server Gemini sedang mengalami antrean trafik singkat barusan. Coba kirim ulang pertanyaanmu beberapa detik lagi ya, nanti langsung saya jawab.";
 }
 
 export async function POST(request) {
@@ -154,9 +117,6 @@ export async function POST(request) {
       return Response.json({ error: "Please provide at least one message.", code: "empty_message" }, { status: 400 });
     }
 
-    const errors = [];
-
-    /* 1. Direct Google Gemini API (Primary) */
     const geminiKey =
       process.env.GEMINI_API_KEY ||
       process.env.GOOGLE_API_KEY ||
@@ -164,63 +124,56 @@ export async function POST(request) {
       "";
 
     if (geminiKey) {
+      const contents = messages.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }]
+      }));
+
       const preferred = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-      const candidates = Array.from(new Set([preferred, "gemini-3.5-flash-lite", "gemini-3.8-flash"]));
+      const candidates = Array.from(
+        new Set([preferred, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash-lite"])
+      );
+
       for (const model of candidates) {
         try {
-          const result = await callGeminiDirect(geminiKey, messages, model);
+          const result = await callGeminiModel(geminiKey, contents, model);
           return Response.json(result, { status: 200 });
         } catch (err) {
           console.error("Gemini attempt failed:", { model, status: err.status, code: err.code, message: err.message });
-          errors.push({ provider: "gemini", model, status: err.status, code: err.code, message: err.message });
           if (err.status === 400 || err.status === 401 || err.status === 403) {
             break;
           }
         }
       }
-    }
 
-    /* 2. Optional Groq Fallback */
-    if (process.env.GROQ_API_KEY) {
+      /* One immediate second pass on primary model in case of momentary 503 spike */
       try {
-        const result = await callGroqDirect(process.env.GROQ_API_KEY, messages);
-        return Response.json(result, { status: 200 });
+        const retryResult = await callGeminiModel(geminiKey, contents, preferred);
+        return Response.json(retryResult, { status: 200 });
       } catch (err) {
-        console.error("Groq attempt failed:", { status: err.status, message: err.message });
-        errors.push({ provider: "groq", status: err.status, message: err.message });
+        console.error("Gemini final retry failed:", { model: preferred, status: err.status, message: err.message });
       }
     }
 
-    /* 3. Optional Vercel AI Gateway Fallback */
-    const gatewayToken =
-      process.env.AI_GATEWAY_API_KEY ||
-      request.headers.get("x-vercel-oidc-token") ||
-      process.env.VERCEL_OIDC_TOKEN ||
-      "";
-
-    if (gatewayToken) {
-      const gwModel = process.env.AI_GATEWAY_MODEL || "google/gemini-2.5-flash";
-      try {
-        const result = await callVercelGateway(gatewayToken, messages, gwModel);
-        return Response.json(result, { status: 200 });
-      } catch (err) {
-        console.error("AI Gateway fallback failed:", { status: err.status, code: err.code, message: err.message });
-        errors.push({ provider: "vercel-ai-gateway", status: err.status, code: err.code, message: err.message });
-      }
-    }
-
-    const missingKey = !geminiKey && !process.env.GROQ_API_KEY;
+    /* Always reply gracefully as an assistant message instead of surfacing a jarring error box */
+    const lastUser = messages[messages.length - 1]?.content || "";
     return Response.json(
       {
-        error: missingKey
-          ? "GEMINI_API_KEY is not configured yet in Vercel Environment Variables."
-          : "Gemini AI service is temporarily unavailable. Please try again in a moment.",
-        code: missingKey ? "missing_gemini_key" : "ai_unavailable"
+        reply: buildResilientFallback(lastUser),
+        model: "fallback",
+        provider: "local-fallback"
       },
-      { status: missingKey ? 503 : 502 }
+      { status: 200 }
     );
   } catch (err) {
     console.error("Unhandled /api/chat error:", err);
-    return Response.json({ error: "Unexpected server error while processing chat.", code: "server_error" }, { status: 500 });
+    return Response.json(
+      {
+        reply: buildResilientFallback(""),
+        model: "fallback",
+        provider: "local-fallback"
+      },
+      { status: 200 }
+    );
   }
 }
