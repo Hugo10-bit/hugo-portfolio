@@ -676,10 +676,18 @@
     if (state.page === "cv") renderCvPage();
   }
 
+  function renderRoleHtml() {
+    return (
+      '<a class="school-link" href="' + escapeHtml(DATA.profile.schoolUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHtml(DATA.profile.school) +
+      "</a>, " + escapeHtml(DATA.profile.major)
+    );
+  }
+
   /* 1. ABOUT PAGE */
   function renderAboutPage() {
     const roleEl = document.getElementById("aboutRole");
-    if (roleEl) roleEl.textContent = DATA.profile.role[state.lang];
+    if (roleEl) roleEl.innerHTML = renderRoleHtml();
 
     const bioEl = document.getElementById("aboutBio");
     if (bioEl) {
@@ -928,7 +936,7 @@
         '<img class="gh-avatar" src="' + escapeHtml(DATA.profile.avatar) + '" alt="' + escapeHtml(DATA.profile.fullName) + '" width="68" height="68">' +
         '<div class="gh-profile-info">' +
           '<h2><a href="' + escapeHtml(DATA.profile.githubUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(DATA.profile.handle) + "</a></h2>" +
-          "<p>" + escapeHtml(DATA.profile.role[state.lang]) + "</p>" +
+          "<p>" + renderRoleHtml() + "</p>" +
           '<div class="gh-stats-row">' +
             "<span><strong>" + state.profileStats.publicRepos + "</strong> " + escapeHtml(t("reposPublicLabel")) + "</span>" +
             "<span><strong>" + state.profileStats.followers + "</strong> " + escapeHtml(t("reposFollowersLabel")) + "</span>" +
@@ -1189,12 +1197,17 @@
       "</div>"
     ).join("");
 
-    const eduHtml = DATA.cv.education.map((edu) =>
-      '<div class="cv-edu-item">' +
-        '<p class="cv-edu-school">' + escapeHtml(edu.school) + " (" + escapeHtml(edu.years[state.lang]) + ")</p>" +
-        '<p class="cv-edu-detail">' + escapeHtml(edu.detail[state.lang]) + "</p>" +
-      "</div>"
-    ).join("");
+    const eduHtml = DATA.cv.education.map((edu) => {
+      const schoolLabel = edu.url
+        ? '<a class="cv-school-link" href="' + escapeHtml(edu.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(edu.school) + "</a>"
+        : escapeHtml(edu.school);
+      return (
+        '<div class="cv-edu-item">' +
+          '<p class="cv-edu-school">' + schoolLabel + " (" + escapeHtml(edu.years[state.lang]) + ")</p>" +
+          '<p class="cv-edu-detail">' + escapeHtml(edu.detail[state.lang]) + "</p>" +
+        "</div>"
+      );
+    }).join("");
 
     sheet.innerHTML =
       '<div class="cv-doc-header">' +

@@ -21,6 +21,7 @@ window.PORTFOLIO_DATA = {
     websiteUrl: "https://hugoporto.vercel.app",
     avatar: "assets/img/profile.jpg",
     school: "SMK Telkom Banjarbaru",
+    schoolUrl: "https://www.smktelkom-bjb.sch.id/",
     major: "Rekayasa Perangkat Lunak",
     publicRepos: 15,
     followers: 16,
@@ -499,6 +500,7 @@ window.PORTFOLIO_DATA = {
       {
         years: { en: "2025 - Present", id: "2025 - Sekarang" },
         school: "SMK TELKOM BANJARBARU",
+        url: "https://www.smktelkom-bjb.sch.id/",
         detail: {
           en: "Vocational High School, Rekayasa Perangkat Lunak (Software Engineering)",
           id: "Sekolah Menengah Kejuruan, Rekayasa Perangkat Lunak (RPL)"
@@ -507,6 +509,7 @@ window.PORTFOLIO_DATA = {
       {
         years: { en: "2022 - 2025", id: "2022 - 2025" },
         school: "SMPN 4 BANJARBARU",
+        url: "https://smpn4banjarbaru.sch.id/",
         detail: {
           en: "Junior High School",
           id: "Sekolah Menengah Pertama"
@@ -515,6 +518,7 @@ window.PORTFOLIO_DATA = {
       {
         years: { en: "2016 - 2022", id: "2016 - 2022" },
         school: "SDN 2 LUT",
+        url: "https://sdn2landasanulintimurbjb.blogspot.com/",
         detail: {
           en: "Elementary School",
           id: "Sekolah Dasar"
@@ -523,6 +527,7 @@ window.PORTFOLIO_DATA = {
       {
         years: { en: "2014 - 2016", id: "2014 - 2016" },
         school: "TK RINDAM VI MULAWARMAN",
+        url: "",
         detail: {
           en: "Kindergarten",
           id: "Taman Kanak-Kanak"

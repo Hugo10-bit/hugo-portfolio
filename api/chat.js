@@ -1,6 +1,8 @@
 /* ==========================================================================
    Vercel Serverless Function: /api/chat
    General-purpose AI assistant for Hugo Putra Pratama's portfolio.
+   Primary: Vercel AI Gateway (OIDC / AI_GATEWAY_API_KEY)
+   Optional Fallbacks: GEMINI_API_KEY or GROQ_API_KEY if configured in Vercel Env
    Primary: Google Gemini API (GEMINI_API_KEY / GOOGLE_API_KEY)
    Optional Fallbacks: GROQ_API_KEY or Vercel AI Gateway (OIDC / AI_GATEWAY_API_KEY)
    ========================================================================== */
@@ -131,9 +133,11 @@ async function callVercelGateway(token, messages, model) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data?.error?.message || `AI Gateway returned HTTP ${res.status}`);
+    const errMsg = data?.error?.message || `AI Gateway returned HTTP ${res.status}`;
+    const errCode = data?.error?.code || data?.error?.type || "";
+    const err = new Error(errMsg);
     err.status = res.status;
-    err.code = data?.error?.code || data?.error?.type || "";
+    err.code = errCode;
     throw err;
   }
 
@@ -142,26 +146,55 @@ async function callVercelGateway(token, messages, model) {
   return { reply, model: data.model || model, provider: "vercel-ai-gateway" };
 }
 
-export async function POST(request) {
-  try {
-    const body = await request.json().catch(() => null);
-    if (!body) {
-      return Response.json({ error: "Invalid JSON payload.", code: "bad_request" }, { status: 400 });
+async function callGeminiDirect(apiKey, messages) {
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  async function callGeminiDirect(apiKey, messages, model) {
+    const contents = messages.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }]
+    }));
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+        })
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data?.error?.message || `Gemini API returned HTTP ${res.status}`);
+      err.status = res.status;
+      err.code = data?.error?.status || "";
+      throw err;
     }
 
-    const messages = sanitizeMessages(body.messages);
-    if (!messages.length) {
-      return Response.json({ error: "Please provide at least one message.", code: "empty_message" }, { status: 400 });
-    }
+    const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
+    if (!reply) throw new Error("Empty response from Gemini API");
+    return { reply, model, provider: "gemini" };
+  }
 
-    const errors = [];
-
-    /* 1. Direct Google Gemini API (Primary) */
-    const geminiKey =
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-      "";
+  async function callGroqDirect(apiKey, messages) {
+    const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+        temperature: 0.7,
+        max_tokens: 1024
+      })
+    });
 
     if (geminiKey) {
       const preferred = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -180,47 +213,155 @@ export async function POST(request) {
       }
     }
 
-    /* 2. Optional Groq Fallback */
-    if (process.env.GROQ_API_KEY) {
-      try {
-        const result = await callGroqDirect(process.env.GROQ_API_KEY, messages);
-        return Response.json(result, { status: 200 });
-      } catch (err) {
-        console.error("Groq attempt failed:", { status: err.status, message: err.message });
-        errors.push({ provider: "groq", status: err.status, message: err.message });
-      }
-    }
-
-    /* 3. Optional Vercel AI Gateway Fallback */
-    const gatewayToken =
-      process.env.AI_GATEWAY_API_KEY ||
-      request.headers.get("x-vercel-oidc-token") ||
-      process.env.VERCEL_OIDC_TOKEN ||
-      "";
-
-    if (gatewayToken) {
-      const gwModel = process.env.AI_GATEWAY_MODEL || "google/gemini-2.5-flash";
-      try {
-        const result = await callVercelGateway(gatewayToken, messages, gwModel);
-        return Response.json(result, { status: 200 });
-      } catch (err) {
-        console.error("AI Gateway fallback failed:", { status: err.status, code: err.code, message: err.message });
-        errors.push({ provider: "vercel-ai-gateway", status: err.status, code: err.code, message: err.message });
-      }
-    }
-
-    const missingKey = !geminiKey && !process.env.GROQ_API_KEY;
-    return Response.json(
-      {
-        error: missingKey
-          ? "GEMINI_API_KEY is not configured yet in Vercel Environment Variables."
-          : "Gemini AI service is temporarily unavailable. Please try again in a moment.",
-        code: missingKey ? "missing_gemini_key" : "ai_unavailable"
-      },
-      { status: missingKey ? 503 : 502 }
-    );
-  } catch (err) {
-    console.error("Unhandled /api/chat error:", err);
-    return Response.json({ error: "Unexpected server error while processing chat.", code: "server_error" }, { status: 500 });
+    const reply = data?.choices?.[0]?.message?.content;
+    if (!reply) throw new Error("Empty response from Groq API");
+    return { reply, model, provider: "groq" };
   }
-}
+
+  async function callVercelGateway(token, messages, model) {
+    const res = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+        temperature: 0.7,
+        max_tokens: 1024
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data?.error?.message || `AI Gateway returned HTTP ${res.status}`);
+      err.status = res.status;
+      err.code = data?.error?.code || data?.error?.type || "";
+      throw err;
+    }
+
+    const reply = data?.choices?.[0]?.message?.content;
+    if (!reply) throw new Error("Empty response from AI Gateway");
+    return { reply, model: data.model || model, provider: "vercel-ai-gateway" };
+  }
+
+  export async function POST(request) {
+    try {
+      const body = await request.json().catch(() => null);
+      if (!body) {
+        return Response.json({ error: "Invalid JSON payload." }, { status: 400 });
+        return Response.json({ error: "Invalid JSON payload.", code: "bad_request" }, { status: 400 });
+      }
+
+      const messages = sanitizeMessages(body.messages);
+      if (!messages.length) {
+        return Response.json({ error: "Please provide at least one message." }, { status: 400 });
+        return Response.json({ error: "Please provide at least one message.", code: "empty_message" }, { status: 400 });
+      }
+
+      const gatewayToken =
+        process.env.AI_GATEWAY_API_KEY ||
+        request.headers.get("x-vercel-oidc-token") ||
+        process.env.VERCEL_OIDC_TOKEN ||
+    const errors = [];
+
+      /* 1. Direct Google Gemini API (Primary) */
+      const geminiKey =
+        process.env.GEMINI_API_KEY ||
+        process.env.GOOGLE_API_KEY ||
+        process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+        "";
+      const primaryModel = process.env.AI_GATEWAY_MODEL || "google/gemini-2.5-flash";
+      const fallbackModel = "google/gemini-2.5-flash-lite";
+
+      const errors = [];
+
+      if (gatewayToken) {
+        for (const model of [primaryModel, fallbackModel]) {
+          if (geminiKey) {
+            const preferred = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+            const candidates = Array.from(new Set([preferred, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]));
+            for (const model of candidates) {
+              try {
+                const result = await callVercelGateway(gatewayToken, messages, model);
+                const result = await callGeminiDirect(geminiKey, messages, model);
+                return Response.json(result, { status: 200 });
+              } catch (err) {
+                console.error("AI Gateway attempt failed:", { model, status: err.status, code: err.code, message: err.message });
+                errors.push({ provider: "vercel-ai-gateway", status: err.status, code: err.code, message: err.message });
+                if (err.status === 401 || err.status === 402 || err.status === 403) {
+                  console.error("Gemini attempt failed:", { model, status: err.status, code: err.code, message: err.message });
+                  errors.push({ provider: "gemini", model, status: err.status, code: err.code, message: err.message });
+                  if (err.status === 400 || err.status === 401 || err.status === 403) {
+                    break;
+                  }
+                }
+              }
+            }
+
+            if (process.env.GEMINI_API_KEY) {
+              /* 2. Optional Groq Fallback */
+              if (process.env.GROQ_API_KEY) {
+                try {
+                  const result = await callGeminiDirect(process.env.GEMINI_API_KEY, messages);
+                  const result = await callGroqDirect(process.env.GROQ_API_KEY, messages);
+                  return Response.json(result, { status: 200 });
+                } catch (err) {
+                  console.error("Gemini direct attempt failed:", { status: err.status, message: err.message });
+                  errors.push({ provider: "gemini", status: err.status, message: err.message });
+                  console.error("Groq attempt failed:", { status: err.status, message: err.message });
+                  errors.push({ provider: "groq", status: err.status, message: err.message });
+                }
+              }
+
+              if (process.env.GROQ_API_KEY) {
+                /* 3. Optional Vercel AI Gateway Fallback */
+                const gatewayToken =
+                  process.env.AI_GATEWAY_API_KEY ||
+                  request.headers.get("x-vercel-oidc-token") ||
+                  process.env.VERCEL_OIDC_TOKEN ||
+                  "";
+
+                if (gatewayToken) {
+                  const gwModel = process.env.AI_GATEWAY_MODEL || "google/gemini-2.5-flash";
+                  try {
+                    const result = await callGroqDirect(process.env.GROQ_API_KEY, messages);
+                    const result = await callVercelGateway(gatewayToken, messages, gwModel);
+                    return Response.json(result, { status: 200 });
+                  } catch (err) {
+                    console.error("Groq direct attempt failed:", { status: err.status, message: err.message });
+                    errors.push({ provider: "groq", status: err.status, message: err.message });
+                    console.error("AI Gateway fallback failed:", { status: err.status, code: err.code, message: err.message });
+                    errors.push({ provider: "vercel-ai-gateway", status: err.status, code: err.code, message: err.message });
+                  }
+                }
+
+                const topErr = errors[0];
+                const needsSetup =
+                  !gatewayToken ||
+                  topErr?.status === 401 ||
+                  topErr?.status === 402 ||
+                  topErr?.status === 403;
+
+                const missingKey = !geminiKey && !process.env.GROQ_API_KEY;
+                return Response.json(
+                  {
+                    error: needsSetup
+                      ? "AI service requires Vercel AI Gateway credits/verification or an API key (AI_GATEWAY_API_KEY, GEMINI_API_KEY, or GROQ_API_KEY) in Vercel Environment Variables."
+                      : "AI service is temporarily unavailable. Please try again in a moment.",
+                    code: topErr?.code || (needsSetup ? "ai_not_configured" : "ai_unavailable")
+        error: missingKey
+                      ? "GEMINI_API_KEY is not configured yet in Vercel Environment Variables."
+                      : "Gemini AI service is temporarily unavailable. Please try again in a moment.",
+                    code: missingKey ? "missing_gemini_key" : "ai_unavailable"
+                  },
+                  { status: needsSetup ? 503 : 502 }
+      { status: missingKey ? 503 : 502 }
+                );
+              } catch (err) {
+                console.error("Unhandled /api/chat error:", err);
+                return Response.json({ error: "Unexpected server error while processing chat." }, { status: 500 });
+                return Response.json({ error: "Unexpected server error while processing chat.", code: "server_error" }, { status: 500 });
+              }
+            }

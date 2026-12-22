@@ -1585,6 +1585,20 @@ img {
   color: var(--text);
 }
 
+.school-link,
+.cv-school-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.school-link:hover,
+.cv-school-link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
 .cv-edu-detail {
   margin: 0;
   font-size: 0.9rem;
