@@ -1,20 +1,23 @@
-# Hugo Putra Pratama Portfolio (`al-folio` inspired)
+# Hugo Putra Pratama Portfolio
 
-Static HTML, CSS, and JavaScript developer portfolio inspired by [alshedivat/al-folio](https://github.com/alshedivat/al-folio), showcasing all 14 original public repositories from [github.com/Hugo10-bit](https://github.com/Hugo10-bit).
+Personal developer portfolio for **Hugo Putra Pratama** ([Hugo10-bit](https://github.com/Hugo10-bit)), student at [SMK Telkom Banjarbaru](https://www.smktelkom-bjb.sch.id/) majoring in Rekayasa Perangkat Lunak (RPL).
 
-## Included Pages
-- `index.html`: About / Bio, chronological News feed, Selected Projects, and social links
-- `projects.html`: All 14 original projects split into **Work (8)** and **Fun (6)** with category filter, language filter, search, and Project Detail modal
-- `repositories.html`: GitHub profile summary, language proportion bar, sortable/filterable repository cards, and live GitHub API sync
-- `cv.html`: Structured Curriculum Vitae with print-ready PDF stylesheet
+- **Live Website:** https://hugoporto.vercel.app/
+- **Repository:** https://github.com/Hugo10-bit/hugo-portfolio
+
+## Pages
+- `index.html`: About profile, chronological News milestones, Selected Projects with live website previews, and contact links
+- `projects.html`: 12 original projects split into **Work (6)** and **Fun (6)** with category/language filters, live search, website preview thumbnails, and project detail modal
+- `repositories.html`: GitHub profile summary, language breakdown bar, sortable/filterable repository cards, and live GitHub API sync
+- `cv.html`: ATS-friendly Curriculum Vitae (Summary, Project Experience, Skills, and Education timeline with clickable school links) optimized for A4 PDF printing (`Print / Save PDF`)
 
 ## Features
-- Light and Dark mode toggle (persisted in `localStorage`)
-- Bilingual **EN / ID** toggle in the navbar (persisted in `localStorage`)
-- Global `Ctrl+K` keyboard-navigable Search modal
-- Accessible keyboard navigation, focus states, and mobile drawer
+- Bilingual **EN / ID** toggle persisted in `localStorage`
+- **Light / Dark** theme toggle with WCAG AA contrast
+- Global **`Ctrl+K`** search modal
+- Dedicated **mobile bottom navigation bar** and responsive mobile reflow (`360px`+)
+- Embedded **Gemini AI Assistant** powered by Vercel Node.js Function (`api/chat.js`)
 
-## Run Locally or Deploy
-- **Local preview:** Open `index.html` directly or serve the folder with any static server (e.g., Laragon, Python `http.server`, or VS Code Live Server).
-- **GitHub Pages:** Push this folder to a GitHub repository (such as `Hugo10-bit.github.io`) and enable GitHub Pages from the `main` branch root.
-- **Vercel:** Import the repository directly into Vercel with no build command required.
+## Environment Variables (Vercel)
+To enable the live AI chatbot on Vercel, set the following variable in **Project Settings -> Environment Variables**:
+- `GEMINI_API_KEY`: Google AI Studio / Gemini API key (stored as a secret; never commit keys to source control)

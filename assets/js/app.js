@@ -129,7 +129,7 @@
   function saveChatHistory() {
     try {
       sessionStorage.setItem(CHAT_KEY, JSON.stringify(chatState.messages.slice(-20)));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function renderChatMarkdown(text) {
@@ -201,9 +201,9 @@
     if (!chatState.messages.length && !chatState.loading) {
       bodyHtml +=
         '<div class="chat-prompts">' +
-          prompts.map((pr, idx) =>
-            '<button type="button" class="chat-prompt-chip" data-chat-prompt="' + idx + '">' + escapeHtml(pr) + "</button>"
-          ).join("") +
+        prompts.map((pr, idx) =>
+          '<button type="button" class="chat-prompt-chip" data-chat-prompt="' + idx + '">' + escapeHtml(pr) + "</button>"
+        ).join("") +
         "</div>";
     }
 
@@ -222,8 +222,8 @@
     if (chatState.error) {
       bodyHtml +=
         '<div class="chat-msg-error" role="alert">' +
-          "<p>" + escapeHtml(chatState.error) + "</p>" +
-          (chatState.lastPrompt ? '<button type="button" class="btn btn-compact" id="chatRetryBtn">' + escapeHtml(t("chatRetry")) + "</button>" : "") +
+        "<p>" + escapeHtml(chatState.error) + "</p>" +
+        (chatState.lastPrompt ? '<button type="button" class="btn btn-compact" id="chatRetryBtn">' + escapeHtml(t("chatRetry")) + "</button>" : "") +
         "</div>";
     }
 
@@ -231,20 +231,20 @@
 
     panel.innerHTML =
       '<div class="chat-panel-header">' +
-        '<div class="chat-panel-titles">' +
-          '<h2 id="chatPanelTitle">' + escapeHtml(t("chatTitle")) + "</h2>" +
-          "<p>" + escapeHtml(t("chatSubtitle")) + "</p>" +
-        "</div>" +
-        '<div class="chat-header-actions">' +
-          '<button type="button" class="icon-btn" id="chatClearBtn" aria-label="' + escapeHtml(t("chatClear")) + '" title="' + escapeHtml(t("chatClear")) + '">' + ICONS.trash + "</button>" +
-          '<button type="button" class="icon-btn" id="chatCloseBtn" aria-label="' + escapeHtml(t("chatClose")) + '" title="' + escapeHtml(t("chatClose")) + '">' + ICONS.close + "</button>" +
-        "</div>" +
+      '<div class="chat-panel-titles">' +
+      '<h2 id="chatPanelTitle">' + escapeHtml(t("chatTitle")) + "</h2>" +
+      "<p>" + escapeHtml(t("chatSubtitle")) + "</p>" +
+      "</div>" +
+      '<div class="chat-header-actions">' +
+      '<button type="button" class="icon-btn" id="chatClearBtn" aria-label="' + escapeHtml(t("chatClear")) + '" title="' + escapeHtml(t("chatClear")) + '">' + ICONS.trash + "</button>" +
+      '<button type="button" class="icon-btn" id="chatCloseBtn" aria-label="' + escapeHtml(t("chatClose")) + '" title="' + escapeHtml(t("chatClose")) + '">' + ICONS.close + "</button>" +
+      "</div>" +
       "</div>" +
       '<div class="chat-messages" id="chatMessages" aria-live="polite">' + bodyHtml + "</div>" +
       '<form class="chat-form" id="chatForm">' +
-        '<label for="chatTextarea" class="sr-only">' + escapeHtml(t("chatPlaceholder")) + "</label>" +
-        '<textarea id="chatTextarea" class="chat-textarea" rows="1" placeholder="' + escapeHtml(t("chatPlaceholder")) + '"' + (chatState.loading ? " disabled" : "") + "></textarea>" +
-        '<button type="submit" class="btn btn-primary chat-send-btn" id="chatSendBtn"' + (chatState.loading ? " disabled" : "") + ">" + escapeHtml(t("chatSend")) + "</button>" +
+      '<label for="chatTextarea" class="sr-only">' + escapeHtml(t("chatPlaceholder")) + "</label>" +
+      '<textarea id="chatTextarea" class="chat-textarea" rows="1" placeholder="' + escapeHtml(t("chatPlaceholder")) + '"' + (chatState.loading ? " disabled" : "") + "></textarea>" +
+      '<button type="submit" class="btn btn-primary chat-send-btn" id="chatSendBtn"' + (chatState.loading ? " disabled" : "") + ">" + escapeHtml(t("chatSend")) + "</button>" +
       "</form>";
 
     const textarea = document.getElementById("chatTextarea");
@@ -369,27 +369,27 @@
     if (header) {
       header.innerHTML =
         '<div class="nav-container">' +
-          '<a href="index.html" class="site-brand"><strong>' + escapeHtml(DATA.profile.firstName) + "</strong> " + escapeHtml(DATA.profile.restName) + "</a>" +
-          '<div class="nav-right">' +
-            '<nav aria-label="Primary navigation">' +
-              '<ul class="nav-links" id="navLinksList">' +
-                navItems.map((item) =>
-                  '<li><a href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" + escapeHtml(item.label) + "</a></li>"
-                ).join("") +
-              "</ul>" +
-            "</nav>" +
-            '<div class="nav-controls">' +
-              '<button type="button" class="icon-btn" id="openSearchBtn" aria-label="' + escapeHtml(t("openSearch")) + '" title="' + escapeHtml(t("openSearch")) + '">' +
-                ICONS.search + '<span class="search-kbd">Ctrl K</span>' +
-              "</button>" +
-              '<button type="button" class="icon-btn lang-btn" id="langToggleBtn" aria-label="' + escapeHtml(t("toggleLang")) + '" title="' + escapeHtml(t("toggleLang")) + '">' +
-                (state.lang === "en" ? "EN" : "ID") +
-              "</button>" +
-              '<button type="button" class="icon-btn" id="themeToggleBtn" aria-pressed="' + (state.theme === "dark" ? "true" : "false") + '" aria-label="' + escapeHtml(t("toggleTheme")) + '" title="' + escapeHtml(t("toggleTheme")) + '">' +
-                (state.theme === "dark" ? ICONS.sun : ICONS.moon) +
-              "</button>" +
-            "</div>" +
-          "</div>" +
+        '<a href="index.html" class="site-brand"><strong>' + escapeHtml(DATA.profile.firstName) + "</strong> " + escapeHtml(DATA.profile.restName) + "</a>" +
+        '<div class="nav-right">' +
+        '<nav aria-label="Primary navigation">' +
+        '<ul class="nav-links" id="navLinksList">' +
+        navItems.map((item) =>
+          '<li><a href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" + escapeHtml(item.label) + "</a></li>"
+        ).join("") +
+        "</ul>" +
+        "</nav>" +
+        '<div class="nav-controls">' +
+        '<button type="button" class="icon-btn" id="openSearchBtn" aria-label="' + escapeHtml(t("openSearch")) + '" title="' + escapeHtml(t("openSearch")) + '">' +
+        ICONS.search + '<span class="search-kbd">Ctrl K</span>' +
+        "</button>" +
+        '<button type="button" class="icon-btn lang-btn" id="langToggleBtn" aria-label="' + escapeHtml(t("toggleLang")) + '" title="' + escapeHtml(t("toggleLang")) + '">' +
+        (state.lang === "en" ? "EN" : "ID") +
+        "</button>" +
+        '<button type="button" class="icon-btn" id="themeToggleBtn" aria-pressed="' + (state.theme === "dark" ? "true" : "false") + '" aria-label="' + escapeHtml(t("toggleTheme")) + '" title="' + escapeHtml(t("toggleTheme")) + '">' +
+        (state.theme === "dark" ? ICONS.sun : ICONS.moon) +
+        "</button>" +
+        "</div>" +
+        "</div>" +
         "</div>";
 
       document.getElementById("themeToggleBtn").addEventListener("click", () => {
@@ -415,8 +415,8 @@
     }
     mobileNav.innerHTML = navItems.map((item) =>
       '<a class="mobile-nav-link" href="' + item.href + '"' + (state.page === item.id ? ' aria-current="page"' : "") + ">" +
-        item.icon +
-        "<span>" + escapeHtml(item.shortLabel) + "</span>" +
+      item.icon +
+      "<span>" + escapeHtml(item.shortLabel) + "</span>" +
       "</a>"
     ).join("");
 
@@ -424,7 +424,7 @@
     if (footer) {
       footer.innerHTML =
         '<div class="footer-inner">' +
-          "<span>&copy; 2026 " + escapeHtml(DATA.profile.fullName) + "</span>" +
+        "<span>&copy; 2026 " + escapeHtml(DATA.profile.fullName) + "</span>" +
         "</div>";
     }
   }
@@ -456,37 +456,37 @@
 
     backdrop.innerHTML =
       '<div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">' +
-        '<div class="modal-header">' +
-          '<h2 id="projectModalTitle">' + escapeHtml(project.name) + "</h2>" +
-          '<button type="button" class="icon-btn" id="closeProjectModalBtn" aria-label="' + escapeHtml(t("modalClose")) + '">' + ICONS.close + "</button>" +
-        "</div>" +
-        '<div class="modal-body">' +
-          (project.previewImage
-            ? '<a class="modal-preview-link" href="' + escapeHtml(project.demoUrl || project.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                '<img class="modal-preview-img" src="' + escapeHtml(project.previewImage) + '" alt="Website preview of ' + escapeHtml(project.name) + '" width="640" height="400">' +
-              "</a>"
-            : "") +
-          '<div class="modal-meta-row">' +
-            '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(project.primaryLanguage) + '"></span>' + escapeHtml(project.primaryLanguage) + "</span>" +
-            "<span>" + escapeHtml(titleCaseWord(project.category)) + "</span>" +
-            "<span>" + escapeHtml(project.repoName) + "</span>" +
-            "<span>" + escapeHtml(formatDate(project.updatedAt)) + "</span>" +
-          "</div>" +
-          "<p>" + escapeHtml(summary) + "</p>" +
-          '<div class="project-tags">' +
-            project.stack.map((s) => '<span class="tag-chip">' + escapeHtml(s) + "</span>").join("") +
-          "</div>" +
-          '<h3 style="margin:14px 0 6px;font-size:0.95rem;font-family:var(--font-serif);">' + escapeHtml(t("modalFeatures")) + "</h3>" +
-          '<ul class="modal-features">' +
-            features.map((f) => "<li>" + escapeHtml(f) + "</li>").join("") +
-          "</ul>" +
-          '<div class="modal-footer">' +
-            '<a class="btn btn-primary" href="' + escapeHtml(project.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.github + "<span>" + escapeHtml(t("modalOpenRepo")) + "</span></a>" +
-            (project.demoUrl
-              ? '<a class="btn" href="' + escapeHtml(project.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.globe + "<span>" + escapeHtml(t("modalOpenDemo")) + "</span></a>"
-              : "") +
-          "</div>" +
-        "</div>" +
+      '<div class="modal-header">' +
+      '<h2 id="projectModalTitle">' + escapeHtml(project.name) + "</h2>" +
+      '<button type="button" class="icon-btn" id="closeProjectModalBtn" aria-label="' + escapeHtml(t("modalClose")) + '">' + ICONS.close + "</button>" +
+      "</div>" +
+      '<div class="modal-body">' +
+      (project.previewImage
+        ? '<a class="modal-preview-link" href="' + escapeHtml(project.demoUrl || project.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<img class="modal-preview-img" src="' + escapeHtml(project.previewImage) + '" alt="Website preview of ' + escapeHtml(project.name) + '" width="640" height="400">' +
+        "</a>"
+        : "") +
+      '<div class="modal-meta-row">' +
+      '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(project.primaryLanguage) + '"></span>' + escapeHtml(project.primaryLanguage) + "</span>" +
+      "<span>" + escapeHtml(titleCaseWord(project.category)) + "</span>" +
+      "<span>" + escapeHtml(project.repoName) + "</span>" +
+      "<span>" + escapeHtml(formatDate(project.updatedAt)) + "</span>" +
+      "</div>" +
+      "<p>" + escapeHtml(summary) + "</p>" +
+      '<div class="project-tags">' +
+      project.stack.map((s) => '<span class="tag-chip">' + escapeHtml(s) + "</span>").join("") +
+      "</div>" +
+      '<h3 style="margin:14px 0 6px;font-size:0.95rem;font-family:var(--font-serif);">' + escapeHtml(t("modalFeatures")) + "</h3>" +
+      '<ul class="modal-features">' +
+      features.map((f) => "<li>" + escapeHtml(f) + "</li>").join("") +
+      "</ul>" +
+      '<div class="modal-footer">' +
+      '<a class="btn btn-primary" href="' + escapeHtml(project.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.github + "<span>" + escapeHtml(t("modalOpenRepo")) + "</span></a>" +
+      (project.demoUrl
+        ? '<a class="btn" href="' + escapeHtml(project.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.globe + "<span>" + escapeHtml(t("modalOpenDemo")) + "</span></a>"
+        : "") +
+      "</div>" +
+      "</div>" +
       "</div>";
 
     backdrop.hidden = false;
@@ -528,17 +528,17 @@
 
     backdrop.innerHTML =
       '<div class="modal-dialog" role="dialog" aria-modal="true" aria-label="' + escapeHtml(t("openSearch")) + '">' +
-        '<div class="search-input-row">' +
-          ICONS.search +
-          '<label for="searchModalInput" class="sr-only">' + escapeHtml(t("searchModalPlaceholder")) + "</label>" +
-          '<input type="search" id="searchModalInput" class="search-modal-input" placeholder="' + escapeHtml(t("searchModalPlaceholder")) + '" autocomplete="off">' +
-          '<button type="button" class="icon-btn" id="closeSearchModalBtn" aria-label="' + escapeHtml(t("modalClose")) + '">' + ICONS.close + "</button>" +
-        "</div>" +
-        '<ul class="search-results-list" id="searchResultsList" role="listbox"></ul>' +
-        '<div class="search-modal-foot">' +
-          "<span>" + escapeHtml(t("searchHintNav")) + "</span>" +
-          "<span>" + escapeHtml(t("searchHintEsc")) + "</span>" +
-        "</div>" +
+      '<div class="search-input-row">' +
+      ICONS.search +
+      '<label for="searchModalInput" class="sr-only">' + escapeHtml(t("searchModalPlaceholder")) + "</label>" +
+      '<input type="search" id="searchModalInput" class="search-modal-input" placeholder="' + escapeHtml(t("searchModalPlaceholder")) + '" autocomplete="off">' +
+      '<button type="button" class="icon-btn" id="closeSearchModalBtn" aria-label="' + escapeHtml(t("modalClose")) + '">' + ICONS.close + "</button>" +
+      "</div>" +
+      '<ul class="search-results-list" id="searchResultsList" role="listbox"></ul>' +
+      '<div class="search-modal-foot">' +
+      "<span>" + escapeHtml(t("searchHintNav")) + "</span>" +
+      "<span>" + escapeHtml(t("searchHintEsc")) + "</span>" +
+      "</div>" +
       "</div>";
 
     backdrop.hidden = false;
@@ -561,8 +561,8 @@
 
       list.innerHTML = matches.map((item, idx) =>
         '<li><button type="button" class="search-result-btn' + (idx === state.searchActiveIndex ? " is-active" : "") + '" data-idx="' + idx + '">' +
-          "<span><span class=\"search-result-title\">" + escapeHtml(item.title) + "</span><span class=\"search-result-sub\">" + escapeHtml(item.sub) + "</span></span>" +
-          '<span class="search-result-kind">' + escapeHtml(item.kind) + "</span>" +
+        "<span><span class=\"search-result-title\">" + escapeHtml(item.title) + "</span><span class=\"search-result-sub\">" + escapeHtml(item.sub) + "</span></span>" +
+        '<span class="search-result-kind">' + escapeHtml(item.kind) + "</span>" +
         "</button></li>"
       ).join("");
 
@@ -683,7 +683,7 @@
   function renderRoleHtml() {
     return (
       '<a class="school-link" href="' + escapeHtml(DATA.profile.schoolUrl) + '" target="_blank" rel="noopener noreferrer">' +
-        escapeHtml(DATA.profile.school) +
+      escapeHtml(DATA.profile.school) +
       "</a>, " + escapeHtml(DATA.profile.major)
     );
   }
@@ -698,8 +698,8 @@
       bioEl.innerHTML =
         DATA.profile.bio[state.lang].map((p) => "<p>" + escapeHtml(p) + "</p>").join("") +
         '<div class="about-quick-links">' +
-          '<a class="btn btn-primary" href="projects.html">' + escapeHtml(t("browseProjectsBtn")) + "</a>" +
-          '<a class="btn" href="cv.html">' + escapeHtml(t("viewCvBtn")) + "</a>" +
+        '<a class="btn btn-primary" href="projects.html">' + escapeHtml(t("browseProjectsBtn")) + "</a>" +
+        '<a class="btn" href="cv.html">' + escapeHtml(t("viewCvBtn")) + "</a>" +
         "</div>";
     }
 
@@ -710,8 +710,8 @@
     if (newsBody) {
       newsBody.innerHTML = DATA.news.map((item) =>
         "<tr>" +
-          '<th scope="row">' + escapeHtml(item.date) + "</th>" +
-          "<td>" + escapeHtml(item[state.lang]) + ' <button type="button" class="btn btn-compact" style="margin-left:6px;min-height:28px;padding:0 8px;" data-open-project="' + escapeHtml(item.projectId) + '">' + escapeHtml(t("detailsBtn")) + "</button></td>" +
+        '<th scope="row">' + escapeHtml(item.date) + "</th>" +
+        "<td>" + escapeHtml(item[state.lang]) + ' <button type="button" class="btn btn-compact" style="margin-left:6px;min-height:28px;padding:0 8px;" data-open-project="' + escapeHtml(item.projectId) + '">' + escapeHtml(t("detailsBtn")) + "</button></td>" +
         "</tr>"
       ).join("");
     }
@@ -727,27 +727,27 @@
       const selected = DATA.projects.filter((p) => p.selected);
       selList.innerHTML = selected.map((p) =>
         '<li class="selected-item">' +
-          '<div class="selected-abbr-col">' +
-            (p.previewImage
-              ? '<a class="selected-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                  '<img class="selected-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="320" height="200" loading="lazy">' +
-                "</a>"
-              : "") +
-            '<div class="selected-meta-row">' +
-              '<span class="stack-abbr">' + escapeHtml(p.abbr) + "</span>" +
-              '<span class="selected-date">' + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
-            "</div>" +
-          "</div>" +
-          "<div>" +
-            '<h3 class="selected-title">' + escapeHtml(p.name) + "</h3>" +
-            '<p class="selected-desc">' + escapeHtml(p.summary[state.lang]) + "</p>" +
-            '<p class="selected-tech">' + escapeHtml(p.stack.join(" / ")) + "</p>" +
-            '<div class="action-row">' +
-              '<a class="btn btn-compact" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("codeBtn")) + "</a>" +
-              (p.demoUrl ? '<a class="btn btn-compact" href="' + escapeHtml(p.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("demoBtn")) + "</a>" : "") +
-              '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(p.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
-            "</div>" +
-          "</div>" +
+        '<div class="selected-abbr-col">' +
+        (p.previewImage
+          ? '<a class="selected-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          '<img class="selected-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="320" height="200" loading="lazy">' +
+          "</a>"
+          : "") +
+        '<div class="selected-meta-row">' +
+        '<span class="stack-abbr">' + escapeHtml(p.abbr) + "</span>" +
+        '<span class="selected-date">' + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
+        "</div>" +
+        "</div>" +
+        "<div>" +
+        '<h3 class="selected-title">' + escapeHtml(p.name) + "</h3>" +
+        '<p class="selected-desc">' + escapeHtml(p.summary[state.lang]) + "</p>" +
+        '<p class="selected-tech">' + escapeHtml(p.stack.join(" / ")) + "</p>" +
+        '<div class="action-row">' +
+        '<a class="btn btn-compact" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("codeBtn")) + "</a>" +
+        (p.demoUrl ? '<a class="btn btn-compact" href="' + escapeHtml(p.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("demoBtn")) + "</a>" : "") +
+        '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(p.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
+        "</div>" +
+        "</div>" +
         "</li>"
       ).join("");
     }
@@ -823,9 +823,9 @@
     if (!filtered.length) {
       container.innerHTML =
         '<div class="state-box">' +
-          "<h3>" + escapeHtml(t("emptyProjectsTitle")) + "</h3>" +
-          "<p>" + escapeHtml(t("emptyProjectsBody")) + "</p>" +
-          '<button type="button" class="btn btn-primary" id="resetProjectFiltersBtn">' + escapeHtml(t("resetFilters")) + "</button>" +
+        "<h3>" + escapeHtml(t("emptyProjectsTitle")) + "</h3>" +
+        "<p>" + escapeHtml(t("emptyProjectsBody")) + "</p>" +
+        '<button type="button" class="btn btn-primary" id="resetProjectFiltersBtn">' + escapeHtml(t("resetFilters")) + "</button>" +
         "</div>";
       document.getElementById("resetProjectFiltersBtn").addEventListener("click", () => {
         state.projectFilter = { category: "all", language: "all", query: "" };
@@ -841,20 +841,20 @@
     if (workItems.length) {
       html +=
         '<section class="category-section" aria-labelledby="catWorkHeading">' +
-          '<div class="category-heading"><h2 id="catWorkHeading">' + escapeHtml(t("workCategory")) + "</h2></div>" +
-          '<div class="projects-grid-work">' +
-            workItems.map((p) => renderProjectCard(p, false)).join("") +
-          "</div>" +
+        '<div class="category-heading"><h2 id="catWorkHeading">' + escapeHtml(t("workCategory")) + "</h2></div>" +
+        '<div class="projects-grid-work">' +
+        workItems.map((p) => renderProjectCard(p, false)).join("") +
+        "</div>" +
         "</section>";
     }
 
     if (funItems.length) {
       html +=
         '<section class="category-section" aria-labelledby="catFunHeading">' +
-          '<div class="category-heading"><h2 id="catFunHeading">' + escapeHtml(t("funCategory")) + "</h2></div>" +
-          '<div class="projects-grid-fun">' +
-            funItems.map((p) => renderProjectCard(p, true)).join("") +
-          "</div>" +
+        '<div class="category-heading"><h2 id="catFunHeading">' + escapeHtml(t("funCategory")) + "</h2></div>" +
+        '<div class="projects-grid-fun">' +
+        funItems.map((p) => renderProjectCard(p, true)).join("") +
+        "</div>" +
         "</section>";
     }
 
@@ -865,27 +865,27 @@
   function renderProjectCard(p, isFun) {
     return (
       '<article class="project-card' + (isFun ? " project-card-fun" : "") + '">' +
-        "<div>" +
-          (p.previewImage
-            ? '<a class="project-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                '<img class="project-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="640" height="400" loading="lazy">' +
-              "</a>"
-            : "") +
-          '<div class="project-card-top">' +
-            '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(p.primaryLanguage) + '"></span>' + escapeHtml(p.primaryLanguage) + "</span>" +
-            "<span>" + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
-          "</div>" +
-          "<h3>" + escapeHtml(p.name) + "</h3>" +
-          "<p>" + escapeHtml(p.summary[state.lang]) + "</p>" +
-          '<div class="project-tags">' +
-            p.stack.slice(0, isFun ? 3 : 5).map((tag) => '<span class="tag-chip">' + escapeHtml(tag) + "</span>").join("") +
-          "</div>" +
-        "</div>" +
-        '<div class="action-row">' +
-          '<a class="btn btn-compact" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("codeBtn")) + "</a>" +
-          (p.demoUrl ? '<a class="btn btn-compact" href="' + escapeHtml(p.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("demoBtn")) + "</a>" : "") +
-          '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(p.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
-        "</div>" +
+      "<div>" +
+      (p.previewImage
+        ? '<a class="project-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<img class="project-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="640" height="400" loading="lazy">' +
+        "</a>"
+        : "") +
+      '<div class="project-card-top">' +
+      '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(p.primaryLanguage) + '"></span>' + escapeHtml(p.primaryLanguage) + "</span>" +
+      "<span>" + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
+      "</div>" +
+      "<h3>" + escapeHtml(p.name) + "</h3>" +
+      "<p>" + escapeHtml(p.summary[state.lang]) + "</p>" +
+      '<div class="project-tags">' +
+      p.stack.slice(0, isFun ? 3 : 5).map((tag) => '<span class="tag-chip">' + escapeHtml(tag) + "</span>").join("") +
+      "</div>" +
+      "</div>" +
+      '<div class="action-row">' +
+      '<a class="btn btn-compact" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("codeBtn")) + "</a>" +
+      (p.demoUrl ? '<a class="btn btn-compact" href="' + escapeHtml(p.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("demoBtn")) + "</a>" : "") +
+      '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(p.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
+      "</div>" +
       "</article>"
     );
   }
@@ -939,19 +939,20 @@
       profileCard.innerHTML =
         '<img class="gh-avatar" src="' + escapeHtml(DATA.profile.avatar) + '" alt="' + escapeHtml(DATA.profile.fullName) + '" width="68" height="68">' +
         '<div class="gh-profile-info">' +
-          '<h2><a href="' + escapeHtml(DATA.profile.githubUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(DATA.profile.handle) + "</a></h2>" +
-          "<p>" + renderRoleHtml() + "</p>" +
-          '<div class="gh-stats-row">' +
-            "<span><strong>" + state.profileStats.publicRepos + "</strong> " + escapeHtml(t("reposPublicLabel")) + "</span>" +
-            "<span><strong>" + state.profileStats.followers + "</strong> " + escapeHtml(t("reposFollowersLabel")) + "</span>" +
-            "<span><strong>" + state.profileStats.following + "</strong> " + escapeHtml(t("reposFollowingLabel")) + "</span>" +
-          "</div>" +
+        '<h2><a href="' + escapeHtml(DATA.profile.githubUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(DATA.profile.handle) + "</a></h2>" +
+        "<p>" + renderRoleHtml() + "</p>" +
+        '<div class="gh-stats-row">' +
+        "<span><strong>" + state.profileStats.publicRepos + "</strong> " + escapeHtml(t("reposPublicLabel")) + "</span>" +
+        "<span><strong>" + state.profileStats.followers + "</strong> " + escapeHtml(t("reposFollowersLabel")) + "</span>" +
+        "<span><strong>" + state.profileStats.following + "</strong> " + escapeHtml(t("reposFollowingLabel")) + "</span>" +
+        "</div>" +
+        "</div>" +
         "</div>" +
         '<div class="gh-sync-col">' +
-          '<button type="button" class="btn" id="syncGithubBtn"' + (state.syncStatus === "loading" ? " disabled" : "") + ">" +
-            ICONS.refresh + "<span>" + escapeHtml(state.syncStatus === "loading" ? t("syncing") : t("syncGithub")) + "</span>" +
-          "</button>" +
-          '<span class="sync-note">' + escapeHtml(statusText) + "</span>" +
+        '<button type="button" class="btn" id="syncGithubBtn"' + (state.syncStatus === "loading" ? " disabled" : "") + ">" +
+        ICONS.refresh + "<span>" + escapeHtml(state.syncStatus === "loading" ? t("syncing") : t("syncGithub")) + "</span>" +
+        "</button>" +
+        '<span class="sync-note">' + escapeHtml(statusText) + "</span>" +
         "</div>";
 
       document.getElementById("syncGithubBtn").addEventListener("click", syncLiveGithub);
@@ -1022,9 +1023,9 @@
     if (state.syncStatus === "loading") {
       grid.innerHTML =
         '<div class="skeleton-grid" aria-busy="true" aria-label="' + escapeHtml(t("syncing")) + '">' +
-          [1, 2, 3, 4].map(() =>
-            '<div class="skeleton-card"><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div></div>'
-          ).join("") +
+        [1, 2, 3, 4].map(() =>
+          '<div class="skeleton-card"><div class="skeleton-line short"></div><div class="skeleton-line long"></div><div class="skeleton-line long"></div></div>'
+        ).join("") +
         "</div>";
       return;
     }
@@ -1050,9 +1051,9 @@
     if (!list.length) {
       grid.innerHTML =
         '<div class="state-box">' +
-          "<h3>" + escapeHtml(t("emptyReposTitle")) + "</h3>" +
-          "<p>" + escapeHtml(t("emptyReposBody")) + "</p>" +
-          '<button type="button" class="btn btn-primary" id="resetRepoFiltersBtn">' + escapeHtml(t("resetFilters")) + "</button>" +
+        "<h3>" + escapeHtml(t("emptyReposTitle")) + "</h3>" +
+        "<p>" + escapeHtml(t("emptyReposBody")) + "</p>" +
+        '<button type="button" class="btn btn-primary" id="resetRepoFiltersBtn">' + escapeHtml(t("resetFilters")) + "</button>" +
         "</div>";
       document.getElementById("resetRepoFiltersBtn").addEventListener("click", () => {
         state.repoFilter = { language: "all", sort: "updated", query: "" };
@@ -1063,25 +1064,25 @@
 
     grid.innerHTML =
       '<div class="repos-grid">' +
-        list.map((r) =>
-          '<article class="repo-card">' +
-            "<div>" +
-              '<div class="repo-header">' +
-                '<a class="repo-name" href="' + escapeHtml(r.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.repoName) + "</a>" +
-                '<span class="repo-scope">' + escapeHtml(titleCaseWord(r.category)) + "</span>" +
-              "</div>" +
-              '<p class="repo-desc">' + escapeHtml(r.summary[state.lang]) + "</p>" +
-            "</div>" +
-            '<div class="repo-footer">' +
-              '<div class="repo-meta-left">' +
-                '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(r.primaryLanguage) + '"></span>' + escapeHtml(r.primaryLanguage) + "</span>" +
-                '<span class="repo-stat" aria-label="Stars">' + ICONS.star + " " + r.stars + "</span>" +
-                "<span>" + escapeHtml(formatDate(r.updatedAt)) + "</span>" +
-              "</div>" +
-              '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(r.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
-            "</div>" +
-          "</article>"
-        ).join("") +
+      list.map((r) =>
+        '<article class="repo-card">' +
+        "<div>" +
+        '<div class="repo-header">' +
+        '<a class="repo-name" href="' + escapeHtml(r.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.repoName) + "</a>" +
+        '<span class="repo-scope">' + escapeHtml(titleCaseWord(r.category)) + "</span>" +
+        "</div>" +
+        '<p class="repo-desc">' + escapeHtml(r.summary[state.lang]) + "</p>" +
+        "</div>" +
+        '<div class="repo-footer">' +
+        '<div class="repo-meta-left">' +
+        '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(r.primaryLanguage) + '"></span>' + escapeHtml(r.primaryLanguage) + "</span>" +
+        '<span class="repo-stat" aria-label="Stars">' + ICONS.star + " " + r.stars + "</span>" +
+        "<span>" + escapeHtml(formatDate(r.updatedAt)) + "</span>" +
+        "</div>" +
+        '<button type="button" class="btn btn-compact" data-open-project="' + escapeHtml(r.id) + '">' + escapeHtml(t("detailsBtn")) + "</button>" +
+        "</div>" +
+        "</article>"
+      ).join("") +
       "</div>";
 
     bindProjectDetailTriggers();
@@ -1182,22 +1183,22 @@
 
       return (
         '<div class="cv-exp-item">' +
-          '<div class="cv-exp-top">' +
-            '<h3 class="cv-exp-title">' + escapeHtml(proj.name) + "</h3>" +
-            '<span class="cv-exp-date">' + escapeHtml(formatPeriod(proj.createdAt, proj.updatedAt)) + "</span>" +
-          "</div>" +
-          '<p class="cv-exp-sub">' + escapeHtml(subParts.join(" | ")) + "</p>" +
-          '<ul class="cv-exp-bullets">' +
-            bullets.map((b) => "<li>" + escapeHtml(b) + "</li>").join("") +
-          "</ul>" +
+        '<div class="cv-exp-top">' +
+        '<h3 class="cv-exp-title">' + escapeHtml(proj.name) + "</h3>" +
+        '<span class="cv-exp-date">' + escapeHtml(formatPeriod(proj.createdAt, proj.updatedAt)) + "</span>" +
+        "</div>" +
+        '<p class="cv-exp-sub">' + escapeHtml(subParts.join(" | ")) + "</p>" +
+        '<ul class="cv-exp-bullets">' +
+        bullets.map((b) => "<li>" + escapeHtml(b) + "</li>").join("") +
+        "</ul>" +
         "</div>"
       );
     }).join("");
 
     const skillsHtml = DATA.cv.skills.map((row) =>
       '<div class="cv-skill-group">' +
-        '<p class="cv-skill-label">' + escapeHtml(row.group[state.lang]) + "</p>" +
-        '<p class="cv-skill-items">' + escapeHtml(row.items) + "</p>" +
+      '<p class="cv-skill-label">' + escapeHtml(row.group[state.lang]) + "</p>" +
+      '<p class="cv-skill-items">' + escapeHtml(row.items) + "</p>" +
       "</div>"
     ).join("");
 
@@ -1207,41 +1208,41 @@
         : escapeHtml(edu.school);
       return (
         '<div class="cv-edu-item">' +
-          '<p class="cv-edu-school">' + schoolLabel + " (" + escapeHtml(edu.years[state.lang]) + ")</p>" +
-          '<p class="cv-edu-detail">' + escapeHtml(edu.detail[state.lang]) + "</p>" +
+        '<p class="cv-edu-school">' + schoolLabel + " (" + escapeHtml(edu.years[state.lang]) + ")</p>" +
+        '<p class="cv-edu-detail">' + escapeHtml(edu.detail[state.lang]) + "</p>" +
         "</div>"
       );
     }).join("");
 
     sheet.innerHTML =
       '<div class="cv-doc-header">' +
-        '<h2 class="cv-doc-name">' + escapeHtml(p.fullName) + "</h2>" +
-        '<p class="cv-doc-role">' + escapeHtml(DATA.cv.headline[state.lang]) + "</p>" +
-        '<p class="cv-doc-contact">' +
-          '<a href="mailto:' + escapeHtml(p.email) + '">' + escapeHtml(p.email) + "</a> | " +
-          '<a href="tel:' + escapeHtml(p.phoneRaw) + '">' + escapeHtml(p.phone) + "</a> | " +
-          escapeHtml(t("cvBirthLabel")) + ": " + escapeHtml(p.birthDate[state.lang]) +
-        "</p>" +
-        '<p class="cv-doc-contact">' +
-          '<a href="' + escapeHtml(p.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/' + escapeHtml(p.handle) + "</a> | " +
-          '<a href="' + escapeHtml(p.websiteUrl) + '" target="_blank" rel="noopener noreferrer">hugoporto.vercel.app</a>' +
-        "</p>" +
+      '<h2 class="cv-doc-name">' + escapeHtml(p.fullName) + "</h2>" +
+      '<p class="cv-doc-role">' + escapeHtml(DATA.cv.headline[state.lang]) + "</p>" +
+      '<p class="cv-doc-contact">' +
+      '<a href="mailto:' + escapeHtml(p.email) + '">' + escapeHtml(p.email) + "</a> | " +
+      '<a href="tel:' + escapeHtml(p.phoneRaw) + '">' + escapeHtml(p.phone) + "</a> | " +
+      escapeHtml(t("cvBirthLabel")) + ": " + escapeHtml(p.birthDate[state.lang]) +
+      "</p>" +
+      '<p class="cv-doc-contact">' +
+      '<a href="' + escapeHtml(p.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/' + escapeHtml(p.handle) + "</a> | " +
+      '<a href="' + escapeHtml(p.websiteUrl) + '" target="_blank" rel="noopener noreferrer">hugoporto.vercel.app</a>' +
+      "</p>" +
       "</div>" +
       '<section class="cv-block" aria-labelledby="cvSummaryHeading">' +
-        '<h2 class="cv-block-title" id="cvSummaryHeading">' + escapeHtml(t("cvSummaryTitle")) + "</h2>" +
-        '<p class="cv-summary-text">' + escapeHtml(DATA.cv.summary[state.lang]) + "</p>" +
+      '<h2 class="cv-block-title" id="cvSummaryHeading">' + escapeHtml(t("cvSummaryTitle")) + "</h2>" +
+      '<p class="cv-summary-text">' + escapeHtml(DATA.cv.summary[state.lang]) + "</p>" +
       "</section>" +
       '<section class="cv-block" aria-labelledby="cvExpHeading">' +
-        '<h2 class="cv-block-title" id="cvExpHeading">' + escapeHtml(t("cvExperienceTitle")) + "</h2>" +
-        expHtml +
+      '<h2 class="cv-block-title" id="cvExpHeading">' + escapeHtml(t("cvExperienceTitle")) + "</h2>" +
+      expHtml +
       "</section>" +
       '<section class="cv-block" aria-labelledby="cvSkillsHeading">' +
-        '<h2 class="cv-block-title" id="cvSkillsHeading">' + escapeHtml(t("cvSkillsTitle")) + "</h2>" +
-        skillsHtml +
+      '<h2 class="cv-block-title" id="cvSkillsHeading">' + escapeHtml(t("cvSkillsTitle")) + "</h2>" +
+      skillsHtml +
       "</section>" +
       '<section class="cv-block" aria-labelledby="cvEduHeading">' +
-        '<h2 class="cv-block-title" id="cvEduHeading">' + escapeHtml(t("cvEducationTitle")) + "</h2>" +
-        eduHtml +
+      '<h2 class="cv-block-title" id="cvEduHeading">' + escapeHtml(t("cvEducationTitle")) + "</h2>" +
+      eduHtml +
       "</section>";
   }
 
