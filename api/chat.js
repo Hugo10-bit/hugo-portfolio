@@ -40,24 +40,16 @@ function sanitizeMessages(rawMessages) {
     .filter((m) => m.content.length > 0);
 }
 
-async function callGeminiDirect(apiKey, messages, model) {
-  const contents = messages.map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }]
-  }));
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
-      })
-    }
-  );
+async function callGeminiEndpoint(url, contents) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+    })
+  });
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -69,7 +61,29 @@ async function callGeminiDirect(apiKey, messages, model) {
 
   const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
   if (!reply) throw new Error("Empty response from Gemini API");
-  return { reply, model, provider: "gemini" };
+  return reply;
+}
+
+async function callGeminiDirect(apiKey, messages, model) {
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }]
+  }));
+
+  const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const aiStudioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const urls = apiKey.startsWith("AQ.") ? [vertexUrl, aiStudioUrl] : [aiStudioUrl, vertexUrl];
+
+  let lastErr;
+  for (const url of urls) {
+    try {
+      const reply = await callGeminiEndpoint(url, contents);
+      return { reply, model, provider: url === vertexUrl ? "vertex-gemini" : "gemini" };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }
 
 async function callGroqDirect(apiKey, messages) {
