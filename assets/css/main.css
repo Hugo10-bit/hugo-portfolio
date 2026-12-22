@@ -67,8 +67,25 @@
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
@@ -1047,14 +1064,16 @@ img {
 .projects-grid-work {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 28px 22px;
+  padding: 12px 0 24px;
 }
 
 /* Fun grid: 3 columns for lightweight creative experiments */
 .projects-grid-fun {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 26px 18px;
+  padding: 12px 0 24px;
 }
 
 @media (max-width: 780px) {
@@ -2241,6 +2260,12 @@ img {
 }
 
 /* Reduced Motion (R-39) */
+.project-preview-img,
+.selected-preview-img,
+.profile-photo {
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

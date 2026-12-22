@@ -189,7 +189,8 @@
       panel.setAttribute("role", "dialog");
       panel.setAttribute("aria-modal", "false");
       panel.setAttribute("aria-labelledby", "chatPanelTitle");
-      document.body.appendChild(panel);
+    panel.setAttribute("data-lenis-prevent", "");
+    document.body.appendChild(panel);
     }
 
     panel.hidden = !chatState.open;
@@ -491,6 +492,7 @@
 
     backdrop.hidden = false;
     document.body.style.overflow = "hidden";
+    if (window.PORTFOLIO_SCROLL) window.PORTFOLIO_SCROLL.setPaused(true);
 
     const closeBtn = document.getElementById("closeProjectModalBtn");
     closeBtn.addEventListener("click", closeModals);
@@ -543,6 +545,7 @@
 
     backdrop.hidden = false;
     document.body.style.overflow = "hidden";
+    if (window.PORTFOLIO_SCROLL) window.PORTFOLIO_SCROLL.setPaused(true);
 
     const input = document.getElementById("searchModalInput");
     const closeBtn = document.getElementById("closeSearchModalBtn");
@@ -619,6 +622,7 @@
     if (pm) pm.hidden = true;
     if (sm) sm.hidden = true;
     document.body.style.overflow = "";
+    if (window.PORTFOLIO_SCROLL) window.PORTFOLIO_SCROLL.setPaused(false);
     if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
       state.lastFocusedEl.focus();
       state.lastFocusedEl = null;
@@ -678,6 +682,7 @@
     if (state.page === "projects") renderProjectsPage();
     if (state.page === "repositories") renderRepositoriesPage();
     if (state.page === "cv") renderCvPage();
+    if (window.PORTFOLIO_SCROLL) window.PORTFOLIO_SCROLL.refresh();
   }
 
   function renderRoleHtml() {
@@ -860,6 +865,7 @@
 
     container.innerHTML = html;
     bindProjectDetailTriggers();
+    if (window.PORTFOLIO_SCROLL) window.PORTFOLIO_SCROLL.refresh();
   }
 
   function renderProjectCard(p, isFun) {
