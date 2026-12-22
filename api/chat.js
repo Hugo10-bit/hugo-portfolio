@@ -164,8 +164,8 @@ export async function POST(request) {
       "";
 
     if (geminiKey) {
-      const preferred = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-      const candidates = Array.from(new Set([preferred, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]));
+      const preferred = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+      const candidates = Array.from(new Set([preferred, "gemini-3.8-flash", "gemini-3.5-flash-lite"]));
       for (const model of candidates) {
         try {
           const result = await callGeminiDirect(geminiKey, messages, model);
