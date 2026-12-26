@@ -1433,6 +1433,8 @@
         "</div>" +
         '<p class="cv-exp-sub">' + escapeHtml(proj.stack.slice(0, 4).join(", ")) + "</p>" +
         '<p class="cv-summary-text">' + escapeHtml(DATA.cv.highlights[proj.repoName][state.lang]) + "</p>" +
+        (proj.demoUrl ? '<a class="cv-demo" href="' + escapeHtml(proj.demoUrl) + '">' +
+          escapeHtml(new URL(proj.demoUrl).hostname) + ' &#8599;</a>' : "") +
         "</div>"
       );
     }).join("");
@@ -1450,7 +1452,7 @@
         : escapeHtml(edu.school);
       return (
         '<div class="cv-edu-item">' +
-        '<p class="cv-edu-school">' + schoolLabel + " (" + escapeHtml(edu.years[state.lang]) + ")</p>" +
+        '<p class="cv-edu-school">' + schoolLabel + ' <span class="cv-years">(' + escapeHtml(edu.years[state.lang]) + ")</span></p>" +
         '<p class="cv-edu-detail">' + escapeHtml(edu.detail[state.lang]) + "</p>" +
         "</div>"
       );
@@ -1469,7 +1471,7 @@
       '<a href="' + escapeHtml(p.websiteUrl) + '" target="_blank" rel="noopener noreferrer">hugoporto.vercel.app</a>' +
       "</p>" +
       "</div>" +
-      '<section class="cv-block" aria-labelledby="cvSummaryHeading">' +
+      '<div class="cv-primary"><section class="cv-block" aria-labelledby="cvSummaryHeading">' +
       '<h2 class="cv-block-title" id="cvSummaryHeading">' + escapeHtml(t("cvSummaryTitle")) + "</h2>" +
       '<p class="cv-summary-text">' + escapeHtml(DATA.cv.summary[state.lang]) + "</p>" +
       "</section>" +
@@ -1477,14 +1479,14 @@
       '<h2 class="cv-block-title" id="cvExpHeading">' + escapeHtml(t("cvExperienceTitle")) + "</h2>" +
       expHtml +
       "</section>" +
-      '<section class="cv-block" aria-labelledby="cvSkillsHeading">' +
+      '</div><div class="cv-secondary"><section class="cv-block" aria-labelledby="cvSkillsHeading">' +
       '<h2 class="cv-block-title" id="cvSkillsHeading">' + escapeHtml(t("cvSkillsTitle")) + "</h2>" +
       skillsHtml +
       "</section>" +
       '<section class="cv-block" aria-labelledby="cvEduHeading">' +
       '<h2 class="cv-block-title" id="cvEduHeading">' + escapeHtml(t("cvEducationTitle")) + "</h2>" +
       eduHtml +
-      "</section>";
+      "</section></div>";
   }
 
   function initCvControls() {

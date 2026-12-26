@@ -2512,82 +2512,128 @@ img {
   }
 }
 
-/* Print Styles for ATS-Ready A4 CV PDF */
-@page {
-  size: A4;
-  margin: 14mm 15mm;
+@media screen {
+  .cv-demo { display: none; }
+  .cv-primary, .cv-secondary { display: contents; }
+  .cv-secondary .cv-block:first-of-type { margin-top: 32px; }
 }
 
+@page { size: A4; margin: 0; }
+
 @media print {
-  .hugo-loader,
-  .site-header,
-  .mobile-bottom-nav,
-  .chat-launcher,
-  .chat-panel,
-  .site-footer,
-  .no-print,
-  .cv-header-row,
-  .modal-backdrop {
+  body[data-page="cv"] > :not(main), .no-print, .cv-contact-separator {
     display: none !important;
   }
 
-  html,
-  body {
-    padding-bottom: 0 !important;
-    background: #ffffff !important;
-    color: #111111 !important;
-    font-size: 10.5pt !important;
-    line-height: 1.45 !important;
+  html, body {
+    background: white !important;
+    color: #182f46;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    font: 10.5pt/1.48 Arial, sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .main-content {
-    max-width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    opacity: 1;
   }
 
   .cv-sheet {
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    padding: 0 !important;
+    --text: #132f49;
+    --text-secondary: #41576b;
+    --accent: #12645f;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 66mm;
+    align-items: start;
+    gap: 10mm 9mm;
+    padding: 15mm 14mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
   }
 
-  .cv-doc-name,
-  .cv-doc-role,
-  .cv-block-title,
-  .cv-summary-text,
-  .cv-exp-title,
-  .cv-exp-bullets,
-  .cv-skill-label,
-  .cv-edu-school {
-    color: #111111 !important;
+  .cv-doc-header {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-top: 2mm solid var(--text);
+    border-bottom: .35mm solid #acbfcd;
+    padding: 9mm 0;
+    margin: 0;
+    text-align: left;
   }
 
-  .cv-doc-contact,
-  .cv-doc-contact a,
-  .cv-exp-date,
-  .cv-exp-sub,
-  .cv-skill-items,
-  .cv-edu-detail {
-    color: #333333 !important;
+  .cv-doc-name {
+    font: bold 26pt/1.1 Georgia, serif;
+    letter-spacing: -.8pt;
+    margin: 0;
   }
 
+  .cv-doc-role {
+    grid-column: 1;
+    font-size: 12pt;
+    color: var(--accent);
+    margin: 1mm 0 0;
+  }
+
+  .cv-doc-contact { grid-column: 2; font-size: 9pt; }
+
+  .cv-doc-contact:nth-last-child(2) { grid-row: 1; }
+  .cv-doc-contact:last-child { grid-row: 2; }
+  .cv-doc-name { align-self: end; }
+  .cv-doc-role { align-self: start; }
+  .cv-sheet a.cv-demo {
+    display: inline-block;
+    margin-top: 2mm;
+    font: bold 9pt Arial, sans-serif;
+    color: var(--accent);
+  }
+  .cv-doc-contact a { display: block; }
+  .cv-sheet a { text-decoration: none; color: inherit; }
+
+  .cv-secondary {
+    padding: 7mm 5mm;
+    background: #eff5f7;
+    border-top: 1mm solid var(--accent);
+  }
+
+  .cv-block + .cv-block { margin-top: 10mm; }
   .cv-block-title {
-    border-bottom-color: #cccccc !important;
+    font: bold 15pt/1.2 Georgia, serif;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text);
+    border: 0;
+    padding: 0;
+    margin: 0 0 4mm;
+    break-after: avoid;
   }
 
-  .cv-block {
-    margin-top: 16px !important;
-  }
-
+  .cv-summary-text { font-size: 10.5pt; line-height: 1.55; }
   .cv-exp-item {
-    margin-bottom: 12px !important;
+    padding-left: 4mm;
+    border-left: .65mm solid #94bdb9;
+    margin-bottom: 7mm;
   }
 
-  a {
-    color: #111111 !important;
-    text-decoration: none !important;
+  .cv-exp-top { display: block; }
+  .cv-exp-title { font-size: 12pt; }
+  .cv-exp-date, .cv-years {
+    display: block;
+    font: 9pt/1.55 Arial, sans-serif;
+    color: var(--text-secondary);
   }
+
+  .cv-exp-sub { color: var(--accent); font-size: 9.5pt; margin: 1mm 0 2mm; }
+  .cv-skill-group, .cv-edu-item { margin-bottom: 4mm; }
+  .cv-skill-label, .cv-edu-school { font-size: 10pt; }
+  .cv-skill-items, .cv-edu-detail { font: 9.5pt/1.45 Arial, sans-serif; }
 }
