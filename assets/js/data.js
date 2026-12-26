@@ -112,7 +112,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-12-22",
       repoUrl: "https://github.com/Hugo10-bit/LumooCoffe",
       demoUrl: "https://lumoocoffe.vercel.app/",
-      previewImage: "assets/img/previews/lumoocoffe.png",
+      previewImage: "assets/img/previews/lumoocoffe.webp",
       summary: {
         en: "Full-stack coffee shop web application with bestseller showcase, interactive menu, store locations, customer authentication, and an admin management panel.",
         id: "Aplikasi web kedai kopi full-stack lengkap dengan tampilan menu terlaris, halaman menu, lokasi gerai, autentikasi pelanggan, dan panel admin."
@@ -137,7 +137,7 @@ window.PORTFOLIO_DATA = {
       name: "TEAMKUCAI",
       repoName: "TEAMKUCAI",
       category: "work",
-      selected: true,
+      selected: false,
       abbr: "LARAVEL 12",
       primaryLanguage: "Blade",
       stack: ["Laravel 12", "Blade", "PHP", "CSS", "JavaScript", "Docker"],
@@ -147,7 +147,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-12-14",
       repoUrl: "https://github.com/Hugo10-bit/TEAMKUCAI",
       demoUrl: "https://teamkucai.com/",
-      previewImage: "assets/img/previews/teamkucai.png",
+      previewImage: "assets/img/previews/teamkucai.webp",
       summary: {
         en: "Growtopia community portal built with Laravel 12 featuring auto-refreshing live world status, bilingual EN/ID switcher, events carousel, and an admin dashboard.",
         id: "Portal komunitas Growtopia berbasis Laravel 12 dengan status live world yang diperbarui otomatis, pengalih bahasa EN/ID, carousel event, dan panel admin."
@@ -172,7 +172,7 @@ window.PORTFOLIO_DATA = {
       name: "SigapUKS",
       repoName: "uks_pplg",
       category: "work",
-      selected: true,
+      selected: false,
       abbr: "LARAVEL 12",
       primaryLanguage: "Blade",
       stack: ["Laravel 12", "Blade", "PHP", "MySQL", "CSS"],
@@ -182,7 +182,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-11-30",
       repoUrl: "https://github.com/Hugo10-bit/uks_pplg",
       demoUrl: "https://sigapuks.vercel.app/",
-      previewImage: "assets/img/previews/sigapuks.png",
+      previewImage: "assets/img/previews/sigapuks.webp",
       summary: {
         en: "School Health Unit (UKS) information system built with Laravel 12 and MySQL to digitize student visits, medicine expiration monitoring, and automatic inventory updates.",
         id: "Sistem Informasi Unit Kesehatan Sekolah (UKS) berbasis Laravel 12 dan MySQL untuk mendigitalkan pencatatan kunjungan siswa, pemantauan kadaluarsa obat, dan penyesuaian stok otomatis."
@@ -217,7 +217,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-12-09",
       repoUrl: "https://github.com/Hugo10-bit/kelompok5_toonburger",
       demoUrl: "https://toonburger.vercel.app/",
-      previewImage: "assets/img/previews/toonburger.png",
+      previewImage: "assets/img/previews/toonburger.webp",
       summary: {
         en: "Burger ordering and restaurant operations web platform supporting dine-in, takeaway, and delivery checkout, customer order reviews, and an admin management panel.",
         id: "Aplikasi web pemesanan burger dan operasional restoran yang mendukung dine-in, takeaway, delivery, ulasan pelanggan, serta panel manajemen admin."
@@ -240,7 +240,7 @@ window.PORTFOLIO_DATA = {
       name: "Ar-Raudhah School & Munaqasyah DB",
       repoName: "arraudhah-project",
       category: "work",
-      selected: false,
+      selected: true,
       abbr: "FULL-STACK",
       primaryLanguage: "JavaScript",
       stack: ["JavaScript", "Blade", "PHP", "Python", "Docker"],
@@ -250,6 +250,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-11-22",
       repoUrl: "https://github.com/Hugo10-bit/arraudhah-project",
       demoUrl: "https://ycaarraudhah.my.id/",
+      previewImage: "assets/img/previews/arraudhah.webp",
       summary: {
         en: "School database and Munaqasyah assessment web application developed for TPQ and RTQ Yayasan Cahaya Amanah Ar-Raudhah.",
         id: "Aplikasi database sekolah dan penilaian Munaqasyah TPQ serta RTQ untuk Yayasan Cahaya Amanah Ar-Raudhah."
@@ -316,7 +317,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-09-17",
       repoUrl: "https://github.com/Hugo10-bit/uno-for-my-gf",
       demoUrl: "https://hugo10-bit.github.io/uno-for-my-gf/",
-      previewImage: "assets/img/previews/uno-pwa.png",
+      previewImage: "assets/img/previews/uno-pwa.webp",
       summary: {
         en: "Installable Progressive Web App (PWA) online UNO card game playable across phones and laptops, complete with a synthesized Web Audio API Lo-Fi piano soundtrack.",
         id: "Game kartu UNO online berformat Progressive Web App (PWA) yang dapat dipasang di HP maupun laptop, dilengkapi musik latar piano Lo-Fi sintetis berbasis Web Audio API."
@@ -490,29 +491,61 @@ window.PORTFOLIO_DATA = {
   cv: {
     headline: { en: "Full-Stack Web Developer", id: "Full-Stack Web Developer" },
     summary: {
-      en: "Software engineering student building web applications with Laravel, JavaScript and MySQL. My projects cover school health records, online ordering and community management.",
-      id: "Siswa Rekayasa Perangkat Lunak yang mengembangkan aplikasi web dengan Laravel, JavaScript, dan MySQL untuk pencatatan UKS, pemesanan daring, dan pengelolaan komunitas."
+      en: "Software engineering student building web applications with Laravel, JavaScript and MySQL. My projects cover student assessment, online ordering and menu management.",
+      id: "Siswa Rekayasa Perangkat Lunak yang mengembangkan aplikasi web dengan Laravel, JavaScript, dan MySQL untuk penilaian santri, pemesanan daring, dan pengelolaan menu."
     },
     highlights: {
-      uks_pplg: {
-        en: "Digitized student visit records and automated medicine stock updates with expiry tracking.",
-        id: "Mendigitalisasi catatan kunjungan siswa dan mengotomatiskan pembaruan stok obat dengan pemantauan tanggal kedaluwarsa."
+      kelompok5_toonburger: {
+        en: "Built a shopping cart and checkout for dine-in, takeaway and delivery orders.",
+        id: "Mengembangkan keranjang belanja dan proses pemesanan untuk makan di tempat, bawa pulang, dan pesan antar."
       },
       LumooCoffe: {
         en: "Built customer sign-in and an admin panel for managing the coffee shop menu.",
         id: "Mengembangkan sistem login pelanggan dan panel admin untuk mengelola menu kedai kopi."
       },
-      TEAMKUCAI: {
-        en: "Built a bilingual community portal with automatic world status updates and an admin dashboard.",
-        id: "Membangun portal komunitas dwibahasa dengan pembaruan status dunia gim otomatis dan dasbor admin."
+      "arraudhah-project": {
+        en: "Centralized student records and Munaqasyah scores across nine subjects for TPQ and RTQ Ar-Raudhah.",
+        id: "Mengintegrasikan data santri dan nilai sembilan mata uji Munaqasyah untuk TPQ dan RTQ Ar-Raudhah."
       }
     },
-    education: [{
-      years: { en: "2025 – Present", id: "2025 – Sekarang" },
-      school: "SMK Telkom Banjarbaru",
-      url: "https://www.smktelkom-bjb.sch.id/",
-      detail: { en: "Software Engineering", id: "Rekayasa Perangkat Lunak" }
-    }],
+    education: [
+      {
+        years: { en: "2025 - Present", id: "2025 - Sekarang" },
+        school: "SMK TELKOM BANJARBARU",
+        url: "https://www.smktelkom-bjb.sch.id/",
+        detail: {
+          en: "Vocational High School, Rekayasa Perangkat Lunak (Software Engineering)",
+          id: "Sekolah Menengah Kejuruan, Rekayasa Perangkat Lunak (RPL)"
+        }
+      },
+      {
+        years: { en: "2022 - 2025", id: "2022 - 2025" },
+        school: "SMPN 4 BANJARBARU",
+        url: "https://smpn4banjarbaru.sch.id/",
+        detail: {
+          en: "Junior High School",
+          id: "Sekolah Menengah Pertama"
+        }
+      },
+      {
+        years: { en: "2016 - 2022", id: "2016 - 2022" },
+        school: "SDN 2 LUT",
+        url: "https://sdn2landasanulintimurbjb.blogspot.com/",
+        detail: {
+          en: "Elementary School",
+          id: "Sekolah Dasar"
+        }
+      },
+      {
+        years: { en: "2014 - 2016", id: "2014 - 2016" },
+        school: "TK RINDAM VI MULAWARMAN",
+        url: "",
+        detail: {
+          en: "Kindergarten",
+          id: "Taman Kanak-Kanak"
+        }
+      }
+    ],
     skills: [
       { group: { en: "Development", id: "Pengembangan" }, items: "PHP, Laravel, JavaScript, HTML, CSS, Python, MySQL" },
       { group: { en: "Tools", id: "Perangkat" }, items: "Git, Docker, Vercel" }

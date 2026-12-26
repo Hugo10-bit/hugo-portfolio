@@ -182,11 +182,6 @@ img {
 /* ==========================================================================
    SCNK-Inspired 4-Column Architectural Preloader (H U G O)
    ========================================================================== */
-html.is-loading,
-html.is-loading body {
-  overflow: hidden;
-}
-
 .hugo-loader {
   position: fixed;
   inset: 0;
@@ -194,13 +189,25 @@ html.is-loading body {
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: all;
+  pointer-events: none;
   overflow: hidden;
+  animation: intro-exit 180ms 320ms ease-out forwards;
 }
 
-.hugo-loader.is-done {
-  display: none;
-  pointer-events: none;
+@keyframes intro-exit {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes intro-letter {
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader-char { animation: intro-letter 240ms ease-out forwards; }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .hugo-loader { display: none; }
 }
 
 .loader-curtain {
@@ -285,8 +292,7 @@ html.is-loading body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
-  opacity: 0;
-  transform: translateY(8px);
+  opacity: 1;
   will-change: transform, opacity;
 }
 
