@@ -95,8 +95,33 @@ window.PORTFOLIO_DATA = {
     }
   ],
 
-  /* 12 original public repositories split into Work (6) and Fun (6) */
+  /* Curated projects and offline fallback */
   projects: [
+    {
+      id: "Company-s-Profile",
+      name: "Company Profile",
+      repoName: "Company-s-Profile",
+      category: "work",
+      selected: false,
+      abbr: "HTML",
+      primaryLanguage: "HTML",
+      stack: ["HTML"],
+      stars: 0,
+      forks: 0,
+      createdAt: "2026-09-07",
+      updatedAt: "2026-09-07",
+      repoUrl: "https://github.com/Hugo10-bit/Company-s-Profile",
+      demoUrl: "https://hugo10-bit.github.io/Company-s-Profile/",
+      previewImage: "assets/img/previews/company.webp",
+      summary: {
+        en: "A landing page for small businesses looking for networking and IT support.",
+        id: "Halaman layanan jaringan dan dukungan TI untuk usaha kecil."
+      },
+      features: {
+        en: ["Service overview and contact links."],
+        id: ["Ringkasan layanan dan tautan kontak."]
+      }
+    },
     {
       id: "LumooCoffe",
       name: "Lumoo Coffee",
@@ -380,6 +405,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-08-12",
       repoUrl: "https://github.com/Hugo10-bit/gerberaaa-buatttttttttt-pacaaaaaalllllllll-atuuuuuuuuuuu",
       demoUrl: "https://hugo10-bit.github.io/gerberaaa-buatttttttttt-pacaaaaaalllllllll-atuuuuuuuuuuu/",
+      previewImage: "assets/img/previews/gerbera.webp",
       summary: {
         en: "Interactive blooming Gerbera flower web animation paired with synchronized background music, hosted on GitHub Pages.",
         id: "Halaman web animasi bunga Gerbera interaktif yang dipadukan dengan audio latar, tayang di GitHub Pages."
@@ -410,6 +436,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-11-12",
       repoUrl: "https://github.com/Hugo10-bit/flowerrr-for-my-girll",
       demoUrl: "https://hugo10-bit.github.io/flowerrr-for-my-girll/",
+      previewImage: "assets/img/previews/flower.webp",
       summary: {
         en: "CSS and HTML animated floral greeting page crafted as a personal interactive digital gift.",
         id: "Halaman ucapan bunga beranimasi dengan HTML dan CSS yang dibuat sebagai karya web interaktif personal."
@@ -440,6 +467,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-11-12",
       repoUrl: "https://github.com/Hugo10-bit/iloveyouu-for-my-girl",
       demoUrl: "https://hugo10-bit.github.io/iloveyouu-for-my-girl/",
+      previewImage: "assets/img/previews/love.webp",
       summary: {
         en: "Lightweight interactive HTML greeting card experiment published directly via GitHub Pages.",
         id: "Eksperimen kartu ucapan web interaktif ringan berbasis HTML yang dipublikasikan lewat GitHub Pages."
@@ -470,6 +498,7 @@ window.PORTFOLIO_DATA = {
       updatedAt: "2026-06-02",
       repoUrl: "https://github.com/Hugo10-bit/kesayangannnn-akuuuu",
       demoUrl: "https://hugo10-bit.github.io/kesayangannnn-akuuuu/",
+      previewImage: "assets/img/previews/sayang.webp",
       summary: {
         en: "Early interactive HTML web greeting combined with custom background audio playback.",
         id: "Halaman web ucapan interaktif awal berbasis HTML yang dipadukan dengan pemutaran audio latar."

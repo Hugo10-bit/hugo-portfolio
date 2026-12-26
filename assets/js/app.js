@@ -656,7 +656,7 @@
      Project Detail Modal
      ========================================================================== */
   function openProjectModal(projectId, triggerEl) {
-    const project = DATA.projects.find((p) => p.id === projectId);
+    const project = state.repos.find((p) => p.id === projectId);
     const backdrop = document.getElementById("projectModal");
     if (!project || !backdrop) return;
 
@@ -1077,15 +1077,19 @@
     if (window.PORTFOLIO_SCROLL) window.PORTFOLIO_SCROLL.refresh();
   }
 
+  function projectPreview(p) {
+    return (p.previewImage
+        ? '<a class="project-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<img class="project-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="640" height="400" loading="lazy" decoding="async">' +
+        "</a>"
+        : "");
+  }
+
   function renderProjectCard(p, isFun) {
     return (
       '<article class="project-card' + (isFun ? " project-card-fun" : "") + '">' +
       "<div>" +
-      (p.previewImage
-        ? '<a class="project-preview-link" href="' + escapeHtml(p.demoUrl || p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' +
-        '<img class="project-preview-img" src="' + escapeHtml(p.previewImage) + '" alt="Website preview of ' + escapeHtml(p.name) + '" width="640" height="400" loading="lazy">' +
-        "</a>"
-        : "") +
+      projectPreview(p) +
       '<div class="project-card-top">' +
       '<span class="lang-indicator"><span class="lang-dot" style="background:' + langColor(p.primaryLanguage) + '"></span>' + escapeHtml(p.primaryLanguage) + "</span>" +
       "<span>" + escapeHtml(formatDate(p.updatedAt)) + "</span>" +
@@ -1282,6 +1286,7 @@
       list.map((r) =>
         '<article class="repo-card">' +
         "<div>" +
+        projectPreview(r) +
         '<div class="repo-header">' +
         '<a class="repo-name" href="' + escapeHtml(r.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.repoName) + "</a>" +
         '<span class="repo-scope">' + escapeHtml(titleCaseWord(r.category)) + "</span>" +
@@ -1346,7 +1351,8 @@
       while (url) {
         const response = await fetch(url, options);
         if (!response.ok) throw new Error("GitHub " + response.status);
-        repos.push(...await response.json());
+        const page = await response.json();
+        repos.push(...page.filter(repo => repo.name.toLowerCase() !== "hugo-portfolio"));
         url = response.headers.get("link")?.match(/<([^>]+)>; rel="next"/)?.[1];
       }
       if (manual || lastCheck - profileChecked > 3600000) {
