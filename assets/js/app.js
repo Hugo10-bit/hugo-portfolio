@@ -987,11 +987,11 @@
       filterAllBtn.setAttribute("aria-pressed", state.projectFilter.category === "all" ? "true" : "false");
     }
     if (filterWorkBtn) {
-      filterWorkBtn.textContent = t("filterWork");
+      filterWorkBtn.textContent = t("filterWork") + " (" + DATA.projects.filter(p => p.category === "work").length + ")";
       filterWorkBtn.setAttribute("aria-pressed", state.projectFilter.category === "work" ? "true" : "false");
     }
     if (filterFunBtn) {
-      filterFunBtn.textContent = t("filterFun");
+      filterFunBtn.textContent = t("filterFun") + " (" + DATA.projects.filter(p => p.category === "fun").length + ")";
       filterFunBtn.setAttribute("aria-pressed", state.projectFilter.category === "fun" ? "true" : "false");
     }
 
@@ -1303,42 +1303,69 @@
     bindProjectDetailTriggers();
   }
 
-  async function syncLiveGithub() {
-    state.syncStatus = "loading";
-    renderRepositoriesPage();
+  const curated = new Map(DATA.projects.map(p => [p.repoName.toLowerCase(), p]));
+  let syncing = false;
+  let lastCheck = 0;
+  let profileChecked = 0;
+
+  function githubProject(repo) {
+    const saved = curated.get(repo.name.toLowerCase());
+    const language = repo.language || saved?.primaryLanguage || "Other";
+    const stack = [language, ...(repo.topics || [])];
+    return {
+      id: repo.name, name: repo.name, repoName: repo.name, category: "work",
+      stack, abbr: language, demoUrl: "",
+      summary: {
+        en: repo.description || "Public " + language + " project on GitHub.",
+        id: repo.description || "Proyek " + language + " publik di GitHub."
+      },
+      features: { en: stack, id: stack },
+      ...saved,
+      repoUrl: repo.html_url,
+      stars: repo.stargazers_count, forks: repo.forks_count,
+      primaryLanguage: language,
+      createdAt: repo.created_at.slice(0, 10),
+      updatedAt: (repo.pushed_at || repo.updated_at).slice(0, 10)
+    };
+  }
+
+  async function syncLiveGithub(event) {
+    const manual = event?.type === "click";
+    if (syncing || document.hidden || (!manual && Date.now() - lastCheck < 90000)) return;
+    syncing = true;
+    lastCheck = Date.now();
+    const base = "https://api.github.com/users/" + DATA.profile.handle;
+    const options = { cache: "no-cache", signal: AbortSignal.timeout(15000) };
     try {
-      const [userRes, reposRes] = await Promise.all([
-        fetch("https://api.github.com/users/" + DATA.profile.handle),
-        fetch("https://api.github.com/users/" + DATA.profile.handle + "/repos?per_page=100&sort=updated")
-      ]);
-      if (!userRes.ok || !reposRes.ok) throw new Error("GitHub API returned non-OK status");
-      const userJson = await userRes.json();
-      const reposJson = await reposRes.json();
-
-      state.profileStats = {
-        publicRepos: userJson.public_repos ?? DATA.profile.publicRepos,
-        followers: userJson.followers ?? DATA.profile.followers,
-        following: userJson.following ?? DATA.profile.following
-      };
-
-      const liveByName = new Map(reposJson.map((r) => [r.name, r]));
-      state.repos = DATA.projects.map((p) => {
-        const live = liveByName.get(p.repoName);
-        if (!live) return { ...p };
-        return {
-          ...p,
-          stars: typeof live.stargazers_count === "number" ? live.stargazers_count : p.stars,
-          forks: typeof live.forks_count === "number" ? live.forks_count : p.forks,
-          primaryLanguage: live.language || p.primaryLanguage,
-          updatedAt: live.pushed_at ? live.pushed_at.slice(0, 10) : p.updatedAt
-        };
-      });
-
+      if (manual) {
+        state.syncStatus = "loading";
+        renderRepositoriesPage();
+      }
+      const repos = [];
+      let url = base + "/repos?per_page=100&type=owner&sort=pushed";
+      while (url) {
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error("GitHub " + response.status);
+        repos.push(...await response.json());
+        url = response.headers.get("link")?.match(/<([^>]+)>; rel="next"/)?.[1];
+      }
+      if (manual || lastCheck - profileChecked > 3600000) {
+        profileChecked = lastCheck;
+        const user = await fetch(base, options).then(r => r.ok ? r.json() : null).catch(() => null);
+        if (user) Object.assign(state.profileStats, { followers: user.followers, following: user.following });
+      }
+      state.profileStats.publicRepos = repos.length;
+      state.repos = repos.map(githubProject);
+      const projects = repos.filter(r => !r.fork).map(githubProject);
+      const changed = JSON.stringify(projects) !== JSON.stringify(DATA.projects);
+      DATA.projects = projects;
       state.syncStatus = "synced";
-      renderRepositoriesPage();
+      if (changed || state.page === "repositories") renderCurrentPage();
     } catch (err) {
       state.syncStatus = "error";
-      renderRepositoriesPage();
+      if (state.page === "repositories") renderRepositoriesPage();
+    } finally {
+      syncing = false;
     }
   }
 
@@ -1388,24 +1415,18 @@
     if (!sheet) return;
 
     const p = DATA.profile;
-    const keyProjects = DATA.projects.filter((item) => item.category === "work");
+    const keyProjects = Object.keys(DATA.cv.highlights)
+      .map(name => DATA.projects.find(p => p.repoName === name)).filter(Boolean);
 
     const expHtml = keyProjects.map((proj) => {
-      const cleanDemo = proj.demoUrl ? proj.demoUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
-      const subParts = [proj.stack.join(", ")];
-      if (cleanDemo) subParts.push(cleanDemo);
-      const bullets = (proj.features[state.lang] || proj.features.en || []).slice(0, 3);
-
       return (
         '<div class="cv-exp-item">' +
         '<div class="cv-exp-top">' +
-        '<h3 class="cv-exp-title">' + escapeHtml(proj.name) + "</h3>" +
+        '<h3 class="cv-exp-title">' + '<a class="cv-school-link" href="' + escapeHtml(proj.repoUrl) + '">' + escapeHtml(proj.name) + "</a></h3>" +
         '<span class="cv-exp-date">' + escapeHtml(formatPeriod(proj.createdAt, proj.updatedAt)) + "</span>" +
         "</div>" +
-        '<p class="cv-exp-sub">' + escapeHtml(subParts.join(" | ")) + "</p>" +
-        '<ul class="cv-exp-bullets">' +
-        bullets.map((b) => "<li>" + escapeHtml(b) + "</li>").join("") +
-        "</ul>" +
+        '<p class="cv-exp-sub">' + escapeHtml(proj.stack.slice(0, 4).join(", ")) + "</p>" +
+        '<p class="cv-summary-text">' + escapeHtml(DATA.cv.highlights[proj.repoName][state.lang]) + "</p>" +
         "</div>"
       );
     }).join("");
@@ -1434,12 +1455,11 @@
       '<h2 class="cv-doc-name">' + escapeHtml(p.fullName) + "</h2>" +
       '<p class="cv-doc-role">' + escapeHtml(DATA.cv.headline[state.lang]) + "</p>" +
       '<p class="cv-doc-contact">' +
-      '<a href="mailto:' + escapeHtml(p.email) + '">' + escapeHtml(p.email) + "</a> | " +
-      '<a href="tel:' + escapeHtml(p.phoneRaw) + '">' + escapeHtml(p.phone) + "</a> | " +
-      escapeHtml(t("cvBirthLabel")) + ": " + escapeHtml(p.birthDate[state.lang]) +
+      '<a href="mailto:' + escapeHtml(p.email) + '">' + escapeHtml(p.email) + "</a><span class='cv-contact-separator'> | </span>" +
+      '<a href="tel:' + escapeHtml(p.phoneRaw) + '">' + escapeHtml(p.phone) + "</a>" +
       "</p>" +
       '<p class="cv-doc-contact">' +
-      '<a href="' + escapeHtml(p.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/' + escapeHtml(p.handle) + "</a> | " +
+      '<a href="' + escapeHtml(p.githubUrl) + '" target="_blank" rel="noopener noreferrer">github.com/' + escapeHtml(p.handle) + "</a><span class='cv-contact-separator'> | </span>" +
       '<a href="' + escapeHtml(p.websiteUrl) + '" target="_blank" rel="noopener noreferrer">hugoporto.vercel.app</a>' +
       "</p>" +
       "</div>" +
@@ -1491,5 +1511,8 @@
     bindPageControls();
     renderCurrentPage();
     renderChatWidget();
+    syncLiveGithub();
+    setInterval(syncLiveGithub, 90000);
+    document.addEventListener("visibilitychange", syncLiveGithub);
   });
 })();

@@ -1769,6 +1769,92 @@ html.is-loading body {
   color: var(--text-secondary);
 }
 
+@media screen {
+  .cv-sheet {
+    border-top: 4px solid var(--accent);
+    overflow-wrap: anywhere;
+  }
+
+  .cv-doc-header {
+    text-align: left;
+  }
+
+  .cv-doc-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 4vw, 2.35rem);
+    letter-spacing: -0.025em;
+  }
+
+  .cv-doc-role {
+    color: var(--accent);
+    margin: 8px 0 14px;
+  }
+
+  .cv-doc-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 4px;
+  }
+
+  .cv-doc-contact a {
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+  }
+
+  .cv-block {
+    margin-top: 32px;
+  }
+
+  .cv-block-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    font-size: 0.88rem;
+  }
+
+  .cv-block-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-strong);
+  }
+
+  .cv-exp-title, .cv-edu-school {
+    font-size: 1.06rem;
+  }
+
+  .cv-exp-date {
+    font: 500 0.8rem/1.6 var(--font-mono);
+    white-space: normal;
+  }
+
+  .cv-exp-bullets li::marker {
+    color: var(--accent);
+  }
+
+  .cv-skill-items {
+    font-style: normal;
+  }
+
+  .cv-contact-separator {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 761px) {
+  .cv-skill-group {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .cv-header-row {
     flex-direction: column;
@@ -1785,16 +1871,12 @@ html.is-loading body {
     padding: 20px 16px;
   }
 
-  .cv-doc-name {
-    font-size: 1.38rem;
-  }
-
   .cv-doc-role {
     font-size: 0.94rem;
   }
 
   .cv-doc-contact {
-    font-size: 0.81rem;
+    flex-direction: column;
     overflow-wrap: anywhere;
   }
 

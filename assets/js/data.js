@@ -488,65 +488,34 @@ window.PORTFOLIO_DATA = {
 
   /* Verified CV data built strictly from Hugo Putra Pratama's real profile and projects */
   cv: {
-    headline: {
-      en: "Full-Stack Web Developer & UI/UX",
-      id: "Full-Stack Web Developer & UI/UX"
-    },
+    headline: { en: "Full-Stack Web Developer", id: "Full-Stack Web Developer" },
     summary: {
-      en: "Student at SMK Telkom Banjarbaru majoring in Rekayasa Perangkat Lunak (Software Engineering) with hands-on experience building full-stack web applications and responsive user interfaces. Experienced with PHP, Laravel 12, Blade, JavaScript, MySQL, Python, Git, Docker, and Vercel across school information systems, food ordering platforms, and community portals.",
-      id: "Siswa SMK Telkom Banjarbaru jurusan Rekayasa Perangkat Lunak yang aktif membangun aplikasi web full-stack dan antarmuka pengguna yang responsif. Berpengalaman menggunakan PHP, Laravel 12, Blade, JavaScript, MySQL, Python, Git, Docker, dan Vercel untuk sistem informasi sekolah, aplikasi pemesanan kuliner, serta portal komunitas."
+      en: "Software engineering student building web applications with Laravel, JavaScript and MySQL. My projects cover school health records, online ordering and community management.",
+      id: "Siswa Rekayasa Perangkat Lunak yang mengembangkan aplikasi web dengan Laravel, JavaScript, dan MySQL untuk pencatatan UKS, pemesanan daring, dan pengelolaan komunitas."
     },
-    education: [
-      {
-        years: { en: "2025 - Present", id: "2025 - Sekarang" },
-        school: "SMK TELKOM BANJARBARU",
-        url: "https://www.smktelkom-bjb.sch.id/",
-        detail: {
-          en: "Vocational High School, Rekayasa Perangkat Lunak (Software Engineering)",
-          id: "Sekolah Menengah Kejuruan, Rekayasa Perangkat Lunak (RPL)"
-        }
+    highlights: {
+      uks_pplg: {
+        en: "Digitized student visit records and automated medicine stock updates with expiry tracking.",
+        id: "Mendigitalisasi catatan kunjungan siswa dan mengotomatiskan pembaruan stok obat dengan pemantauan tanggal kedaluwarsa."
       },
-      {
-        years: { en: "2022 - 2025", id: "2022 - 2025" },
-        school: "SMPN 4 BANJARBARU",
-        url: "https://smpn4banjarbaru.sch.id/",
-        detail: {
-          en: "Junior High School",
-          id: "Sekolah Menengah Pertama"
-        }
+      LumooCoffe: {
+        en: "Built customer sign-in and an admin panel for managing the coffee shop menu.",
+        id: "Mengembangkan sistem login pelanggan dan panel admin untuk mengelola menu kedai kopi."
       },
-      {
-        years: { en: "2016 - 2022", id: "2016 - 2022" },
-        school: "SDN 2 LUT",
-        url: "https://sdn2landasanulintimurbjb.blogspot.com/",
-        detail: {
-          en: "Elementary School",
-          id: "Sekolah Dasar"
-        }
-      },
-      {
-        years: { en: "2014 - 2016", id: "2014 - 2016" },
-        school: "TK RINDAM VI MULAWARMAN",
-        url: "",
-        detail: {
-          en: "Kindergarten",
-          id: "Taman Kanak-Kanak"
-        }
+      TEAMKUCAI: {
+        en: "Built a bilingual community portal with automatic world status updates and an admin dashboard.",
+        id: "Membangun portal komunitas dwibahasa dengan pembaruan status dunia gim otomatis dan dasbor admin."
       }
-    ],
+    },
+    education: [{
+      years: { en: "2025 – Present", id: "2025 – Sekarang" },
+      school: "SMK Telkom Banjarbaru",
+      url: "https://www.smktelkom-bjb.sch.id/",
+      detail: { en: "Software Engineering", id: "Rekayasa Perangkat Lunak" }
+    }],
     skills: [
-      {
-        group: { en: "Programming Languages & Tools", id: "Bahasa Pemrograman & Tools" },
-        items: "PHP, Laravel 12, Blade, JavaScript, HTML5, CSS3, MySQL, Python, Git, Docker, Vercel, GitHub Pages, Laragon"
-      },
-      {
-        group: { en: "Hard Skills", id: "Hard Skills" },
-        items: "Full-Stack Web Development, Database Design (MySQL), REST API, Responsive UI/UX, Progressive Web App (PWA)"
-      },
-      {
-        group: { en: "Soft Skills", id: "Soft Skills" },
-        items: "Problem Solving, Teamwork, Adaptability, Time Management, Detail-Oriented"
-      }
+      { group: { en: "Development", id: "Pengembangan" }, items: "PHP, Laravel, JavaScript, HTML, CSS, Python, MySQL" },
+      { group: { en: "Tools", id: "Perangkat" }, items: "Git, Docker, Vercel" }
     ]
   },
 
@@ -563,7 +532,7 @@ window.PORTFOLIO_DATA = {
       toggleTheme: "Toggle Color Theme",
       toggleLang: "Switch Language to Indonesian",
       openMenu: "Toggle Navigation Menu",
-      viewAllProjects: "View All 12 Projects",
+      viewAllProjects: "View All Projects",
       browseProjectsBtn: "Browse Projects",
       viewCvBtn: "View CV",
       newsTitle: "News",
@@ -574,8 +543,8 @@ window.PORTFOLIO_DATA = {
       projectsTitle: "Projects",
       projectsSubtitle: "Selected original repositories from GitHub, grouped into web applications (Work) and interactive creative experiments (Fun).",
       filterAll: "All",
-      filterWork: "Work (6)",
-      filterFun: "Fun (6)",
+      filterWork: "Work",
+      filterFun: "Fun",
       searchPlaceholder: "Filter by name or stack...",
       workCategory: "Work",
       funCategory: "Fun",
@@ -592,7 +561,7 @@ window.PORTFOLIO_DATA = {
       syncing: "Syncing...",
       syncSnapshot: "Snapshot: Dec 2026",
       syncSuccess: "Synced Live from GitHub API",
-      syncError: "Could not reach GitHub API (offline or rate-limited). Showing verified local snapshot.",
+      syncError: "Could not reach GitHub API (offline or rate-limited). Showing last available data.",
       retrySync: "Retry Sync",
       sortUpdated: "Sort: Recently Updated",
       sortStars: "Sort: Most Stars",
@@ -601,10 +570,10 @@ window.PORTFOLIO_DATA = {
       emptyReposTitle: "No Repositories Match This Filter",
       emptyReposBody: "Choose another programming language or reset your search keyword.",
       cvTitle: "CV",
-      cvSubtitle: "ATS-friendly resume ready to print or save as PDF in English or Indonesian.",
+      cvSubtitle: "Available in English and Indonesian.",
       printCv: "Print / Save PDF",
       cvSummaryTitle: "Summary",
-      cvExperienceTitle: "Project Experience",
+      cvExperienceTitle: "Selected Projects",
       cvSkillsTitle: "Skills",
       cvEducationTitle: "Education",
       cvBirthLabel: "Born",
@@ -645,7 +614,7 @@ window.PORTFOLIO_DATA = {
       toggleTheme: "Ganti Tema Warna",
       toggleLang: "Ganti Bahasa ke Inggris",
       openMenu: "Buka Menu Navigasi",
-      viewAllProjects: "Lihat Semua 12 Project",
+      viewAllProjects: "Lihat Semua Project",
       browseProjectsBtn: "Lihat Project",
       viewCvBtn: "Lihat CV",
       newsTitle: "Pembaruan",
@@ -656,8 +625,8 @@ window.PORTFOLIO_DATA = {
       projectsTitle: "Project",
       projectsSubtitle: "Koleksi repositori original dari GitHub, dikelompokkan menjadi aplikasi web (Work) dan eksperimen kreatif interaktif (Fun).",
       filterAll: "Semua",
-      filterWork: "Work (6)",
-      filterFun: "Fun (6)",
+      filterWork: "Work",
+      filterFun: "Fun",
       searchPlaceholder: "Cari nama atau teknologi...",
       workCategory: "Work",
       funCategory: "Fun",
@@ -674,7 +643,7 @@ window.PORTFOLIO_DATA = {
       syncing: "Menyinkronkan...",
       syncSnapshot: "Data Tersimpan: Des 2026",
       syncSuccess: "Berhasil Disinkronkan dari GitHub API",
-      syncError: "Tidak dapat menghubungi GitHub API (offline atau batas kuota). Menampilkan data lokal terverifikasi.",
+      syncError: "Tidak dapat menghubungi GitHub API (offline atau batas kuota). Menampilkan data terakhir yang tersedia.",
       retrySync: "Coba Lagi",
       sortUpdated: "Urutkan: Terbaru Diperbarui",
       sortStars: "Urutkan: Bintang Terbanyak",
@@ -683,10 +652,10 @@ window.PORTFOLIO_DATA = {
       emptyReposTitle: "Tidak Ada Repositori yang Cocok",
       emptyReposBody: "Pilih bahasa pemrograman lain atau kosongkan kata kunci pencarian.",
       cvTitle: "CV",
-      cvSubtitle: "Format CV ramah ATS yang siap dicetak atau disimpan sebagai PDF dalam Bahasa Indonesia maupun Inggris.",
+      cvSubtitle: "Tersedia dalam bahasa Indonesia dan Inggris.",
       printCv: "Cetak / Simpan PDF",
       cvSummaryTitle: "Ringkasan",
-      cvExperienceTitle: "Pengalaman Proyek",
+      cvExperienceTitle: "Proyek Pilihan",
       cvSkillsTitle: "Kemampuan",
       cvEducationTitle: "Pendidikan",
       cvBirthLabel: "Lahir",
