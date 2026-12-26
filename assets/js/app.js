@@ -8,6 +8,9 @@
   "use strict";
 
   const DATA = window.PORTFOLIO_DATA;
+  const hiddenRepos = new Set(["hugo-portfolio", "project-blok-6", "company-s-profile"]);
+  const isVisibleRepo = name => !hiddenRepos.has(name.toLowerCase());
+  DATA.projects = DATA.projects.filter(project => isVisibleRepo(project.repoName));
   const THEME_KEY = "hugo-portfolio-theme";
   const LANG_KEY = "hugo-portfolio-lang";
 
@@ -27,7 +30,7 @@
     },
     repos: DATA.projects.map((p) => ({ ...p })),
     profileStats: {
-      publicRepos: DATA.profile.publicRepos,
+      publicRepos: DATA.projects.length,
       followers: DATA.profile.followers,
       following: DATA.profile.following
     },
@@ -1352,7 +1355,7 @@
         const response = await fetch(url, options);
         if (!response.ok) throw new Error("GitHub " + response.status);
         const page = await response.json();
-        repos.push(...page.filter(repo => repo.name.toLowerCase() !== "hugo-portfolio"));
+        repos.push(...page.filter(repo => isVisibleRepo(repo.name)));
         url = response.headers.get("link")?.match(/<([^>]+)>; rel="next"/)?.[1];
       }
       if (manual || lastCheck - profileChecked > 3600000) {
